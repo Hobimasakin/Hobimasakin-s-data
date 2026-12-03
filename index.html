@@ -46,33 +46,53 @@ table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;min-wi
 <div class="panel" style="margin-top:12px"><h2>Daftar resep per menu</h2><div class="tablewrap" id="recipeTable"></div></div>
 </section>
 <section id="resepBertingkat" class="section">
-<div class="welcome"><div><div class="eyebrow">Multi-level recipe system</div><strong>Resep bertingkat Hobi Masakin</strong><div class="muted">Buat komponen bersama atau khusus menu, susun sub-resep bertingkat, dan hitung HPP otomatis.</div></div><div class="doodle">🧁</div></div>
-<div class="panel"><h2>1. Buat komponen / sub-resep</h2>
-<form id="nestedRecipeForm">
-<div><label>Nama komponen</label><input name="name" required placeholder="Contoh: Topping cream"></div>
-<div><label>Kode (otomatis jika kosong)</label><input name="code" placeholder="TOP-CREAM"></div>
-<div><label>Jenis komponen</label><select name="scope"><option value="shared">Bersama — dapat dipakai banyak menu</option><option value="private">Khusus — hanya untuk menu tertentu</option></select></div>
-<div><label>Metode produksi</label><select name="mode"><option value="on_demand">Produksi langsung saat menu dibuat</option><option value="stocked">Produksi terpisah dan simpan sebagai stok</option></select></div>
-<div><label>Hasil per batch</label><input name="yieldQty" type="number" min="0.001" step="0.001" required placeholder="40"></div>
-<div><label>Satuan hasil</label><select name="yieldUnit"><option>porsi</option><option>g</option><option>ml</option><option>pcs</option></select></div>
-<div><label>Catatan</label><input name="notes" placeholder="Opsional"></div>
-<div class="form-actions"><button class="btn" type="button" id="addNestedIngredient">+ Bahan baku</button><button class="btn" type="button" id="addNestedChild">+ Sub-resep</button></div>
-<div style="grid-column:1/-1"><div class="tablewrap" id="nestedRecipeRows"></div></div>
-<div class="form-actions"><button class="btn primary" type="submit">Simpan komponen</button><button class="btn" type="button" id="resetNestedRecipe">Kosongkan</button></div>
-</form><div class="alert">Komponen bersama bisa dipakai oleh beberapa menu. Komponen khusus ditujukan untuk satu menu. Sistem mencegah hubungan resep yang membentuk siklus.</div>
+<div class="welcome"><div><div class="eyebrow">Resep menu & komponennya</div><strong>Susun resep menu dengan mudah</strong><div class="muted">Pilih menu utama, lalu tambahkan resep komponen seperti cheese crumble, topping, filling, atau saus.</div></div><div class="doodle">🍰</div></div>
+<div class="panel">
+ <h2>Tambah resep ke menu</h2>
+ <p class="muted">Contoh: Menu Cheese Cake → tambah komponen “Cheese Crumble” → masukkan bahan crumble. Simpan sekali, komponen langsung terhubung ke menu Cheese Cake.</p>
+ <form id="quickComponentForm">
+  <div><label>Menu utama</label><select name="menu" id="quickMenu" required></select></div>
+  <div><label>Nama resep komponen</label><input name="name" required placeholder="Contoh: Cheese Crumble"></div>
+  <div><label>Jenis komponen</label><select name="role"><option>Topping</option><option>Base</option><option>Filling</option><option>Sauce</option><option>Garnish</option><option>Packaging</option><option>Lainnya</option></select></div>
+  <div><label>Jenis resep</label><select name="scope"><option value="private">Khusus menu ini</option><option value="shared">Bisa dipakai menu lain</option></select></div>
+  <div><label>Metode produksi</label><select name="mode"><option value="on_demand">Dibuat saat produksi menu</option><option value="stocked">Dibuat terpisah & disimpan sebagai stok</option></select></div>
+  <div><label>Hasil resep per batch</label><input name="yieldQty" type="number" min="0.001" step="0.001" value="1" required></div>
+  <div><label>Satuan hasil</label><select name="yieldUnit"><option>porsi</option><option>g</option><option>ml</option><option>pcs</option></select></div>
+  <div><label>Jumlah dipakai untuk 1 menu</label><input name="useQty" type="number" min="0.001" step="0.001" value="1" required></div>
+  <div><label>Satuan pemakaian</label><select name="useUnit"><option>porsi</option><option>g</option><option>ml</option><option>pcs</option></select></div>
+  <div style="grid-column:1/-1"><div class="toolbar"><div><b>Bahan untuk Cheese Crumble</b><div class="muted">Tambahkan semua bahan pembentuk komponen ini.</div></div><button class="btn" type="button" id="quickAddIngredient">+ Tambah bahan</button></div><div id="quickIngredientRows"></div></div>
+  <div class="form-actions"><button class="btn primary" type="submit">Simpan komponen ke menu</button><button class="btn" type="button" id="quickReset">Kosongkan</button></div>
+ </form>
+ <div class="alert good">Satu menu bisa memiliki banyak komponen resep. Misalnya Cheese Cake memiliki resep adonan utama, Cheese Crumble, dan Strawberry Sauce. Masing-masing dihitung HPP-nya lalu dijumlahkan.</div>
 </div>
-<div class="panel" style="margin-top:12px"><h2>2. Hubungkan komponen ke menu</h2>
-<form id="menuComponentForm">
-<div><label>Menu</label><select name="menu" id="nestedMenuSelect" required></select></div>
-<div><label>Komponen</label><select name="recipe" id="nestedComponentSelect" required></select></div>
-<div><label>Peran</label><select name="role"><option>Base</option><option>Filling</option><option>Topping</option><option>Sauce</option><option>Garnish</option><option>Packaging</option><option>Lainnya</option></select></div>
-<div><label>Jumlah dipakai per menu</label><input name="qty" type="number" min="0.001" step="0.001" required placeholder="1"></div>
-<div><label>Satuan pemakaian</label><select name="unit"><option>porsi</option><option>g</option><option>ml</option><option>pcs</option></select></div>
-<div class="form-actions"><button class="btn primary">Hubungkan ke menu</button></div>
-</form></div>
-<div class="panel" style="margin-top:12px"><h2>3. Daftar komponen dan HPP</h2><div id="nestedRecipeTable" class="tablewrap"></div></div>
-<div class="panel" style="margin-top:12px"><h2>4. Komponen per menu</h2><div id="menuComponentTable" class="tablewrap"></div></div>
-<div class="panel" style="margin-top:12px"><h2>5. Ringkasan HPP bertingkat</h2><div id="nestedCostTable" class="tablewrap"></div></div>
+<div class="panel" style="margin-top:12px"><h2>Komponen yang sudah terpasang di menu</h2><div id="menuComponentTable" class="tablewrap"></div></div>
+<div class="panel" style="margin-top:12px"><h2>Daftar resep komponen</h2><div id="nestedRecipeTable" class="tablewrap"></div></div>
+<div class="panel" style="margin-top:12px"><h2>Ringkasan HPP menu</h2><div id="nestedCostTable" class="tablewrap"></div></div>
+<details class="panel" style="margin-top:12px"><summary style="cursor:pointer;font-weight:800;color:var(--wine)">Pengaturan lanjutan (kelola resep bersama & sub-resep di dalam komponen)</summary>
+ <div style="margin-top:14px">
+  <h2>Buat resep komponen lanjutan</h2>
+  <form id="nestedRecipeForm">
+   <div><label>Nama komponen</label><input name="name" required placeholder="Contoh: Whipped cream"></div>
+   <div><label>Kode (opsional)</label><input name="code"></div>
+   <div><label>Jenis komponen</label><select name="scope"><option value="shared">Bersama</option><option value="private">Khusus</option></select></div>
+   <div><label>Metode produksi</label><select name="mode"><option value="on_demand">Produksi langsung</option><option value="stocked">Produksi terpisah & stok</option></select></div>
+   <div><label>Hasil per batch</label><input name="yieldQty" type="number" min="0.001" step="0.001" required></div>
+   <div><label>Satuan hasil</label><select name="yieldUnit"><option>porsi</option><option>g</option><option>ml</option><option>pcs</option></select></div>
+   <div><label>Catatan</label><input name="notes"></div>
+   <div class="form-actions"><button class="btn" type="button" id="addNestedIngredient">+ Bahan baku</button><button class="btn" type="button" id="addNestedChild">+ Sub-resep</button></div>
+   <div style="grid-column:1/-1"><div id="nestedRecipeRows"></div></div>
+   <div class="form-actions"><button class="btn primary" type="submit">Simpan resep lanjutan</button><button class="btn" type="button" id="resetNestedRecipe">Kosongkan</button></div>
+  </form>
+  <form id="menuComponentForm" style="margin-top:16px">
+   <div><label>Menu</label><select name="menu" id="nestedMenuSelect" required></select></div>
+   <div><label>Komponen tersimpan</label><select name="recipe" id="nestedComponentSelect" required></select></div>
+   <div><label>Peran</label><select name="role"><option>Topping</option><option>Base</option><option>Filling</option><option>Sauce</option><option>Garnish</option></select></div>
+   <div><label>Jumlah</label><input name="qty" type="number" min="0.001" step="0.001" required></div>
+   <div><label>Satuan</label><select name="unit"><option>porsi</option><option>g</option><option>ml</option><option>pcs</option></select></div>
+   <div class="form-actions"><button class="btn primary">Hubungkan komponen tersimpan</button></div>
+  </form>
+ </div>
+</details>
 </section>
 <section id="produksi" class="section">
  <div class="panel">
@@ -393,6 +413,30 @@ el('saveReceipt').onclick=()=>{
 };
 
 db.subRecipes=db.subRecipes||[];
+
+function quickAddIngredientRow(){
+ const wrap=el('quickIngredientRows'),row=document.createElement('div');row.className='quick-ing-row';
+ row.style.cssText='display:grid;grid-template-columns:minmax(170px,2fr) minmax(85px,1fr) minmax(85px,1fr) auto;gap:8px;align-items:end;padding:7px 0;border-bottom:1px solid var(--line)';
+ row.innerHTML='<div><label>Bahan baku</label><select class="quick-ing">'+opts(db.ingredients,'code','name')+'</select></div><div><label>Jumlah</label><input class="quick-qty" type="number" min="0.001" step="0.001" required placeholder="100"></div><div><label>Satuan</label><select class="quick-unit"><option>g</option><option>kg</option><option>ml</option><option>l</option><option>pcs</option></select></div><button class="btn danger" type="button">Hapus</button>';
+ wrap.appendChild(row);row.querySelector('button').onclick=()=>row.remove();
+}
+function resetQuickComponent(){
+ el('quickComponentForm').reset();el('quickIngredientRows').innerHTML='';quickAddIngredientRow();
+}
+el('quickAddIngredient').onclick=quickAddIngredientRow;
+el('quickReset').onclick=resetQuickComponent;
+el('quickComponentForm').onsubmit=e=>{
+ e.preventDefault();const f=data(e.target),rows=[...el('quickIngredientRows').querySelectorAll('.quick-ing-row')];
+ const items=rows.map(row=>({type:'ing',ref:row.querySelector('.quick-ing').value,qty:Number(row.querySelector('.quick-qty').value),unit:row.querySelector('.quick-unit').value})).filter(x=>x.ref&&x.qty>0);
+ if(!items.length)return alert('Tambahkan minimal satu bahan untuk resep komponen.');
+ for(const x of items){const ing=db.ingredients.find(i=>i.code===x.ref);if(!ing||qtyInIngredientUnit(x.qty,x.unit,ing.unit)===null)return alert('Satuan salah untuk bahan '+(ing?.name||x.ref)+'. Sesuaikan dengan satuan bahan baku.')}
+ const id=safeId(),r={id,name:f.name.trim(),scope:f.scope,mode:f.mode,yieldQty:Number(f.yieldQty),yieldUnit:f.yieldUnit,notes:'',items};
+ if(qtyInIngredientUnit(Number(f.useQty),f.useUnit,f.yieldUnit)===null)return alert('Satuan pemakaian harus sesuai dengan satuan hasil resep komponen.');
+ db.subRecipes.push(r);
+ db.menuRecipeComponents.push({menu:f.menu,recipeId:id,role:f.role,qty:Number(f.useQty),unit:f.useUnit});
+ resetQuickComponent();save();
+};
+
 db.menuRecipeComponents=db.menuRecipeComponents||[];
 db.subRecipeProductions=db.subRecipeProductions||[];
 let nestedRowSeq=0;
@@ -434,6 +478,7 @@ function subRecipeUnitCost(id){const r=findSub(id);return r&&Number(r.yieldQty)>
 function menuNestedCost(menu){return db.menuRecipeComponents.filter(x=>x.menu===menu).reduce((sum,x)=>{const r=findSub(x.recipeId);const used=r?qtyInIngredientUnit(Number(x.qty)||0,x.unit,r.yieldUnit):null;return sum+(used===null?0:subRecipeUnitCost(x.recipeId)*used)},0)}
 function renderNestedRecipes(){
  const menuOpts=opts(db.menus,'code','name');
+ if(el('quickMenu'))el('quickMenu').innerHTML=menuOpts;
  el('nestedMenuSelect').innerHTML=menuOpts;
  el('nestedComponentSelect').innerHTML=db.subRecipes.map(r=>'<option value="'+r.id+'">'+escapeHTML(r.name)+'</option>').join('');
  el('nestedRecipeTable').innerHTML=table(['Komponen','Jenis','Metode produksi','Hasil/batch','HPP/batch','HPP/satuan hasil','Isi resep','Aksi'],db.subRecipes.map(r=>{
@@ -467,7 +512,8 @@ el('nestedRecipeForm').onsubmit=e=>{
  const temp={id,name:f.name.trim(),scope:f.scope,mode:f.mode,yieldQty:Number(f.yieldQty),yieldUnit:f.yieldUnit,notes:f.notes,items};
  db.subRecipes.push(temp);
  for(const x of items)if(x.type==='sub'&&nestedCycle(id,x.ref)) {db.subRecipes.pop();return alert('Hubungan ini membentuk siklus resep. Periksa susunan sub-resep.')}
- resetNestedForm();save();
+ resetNestedForm();
+resetQuickComponent();save();
 };
 el('menuComponentForm').onsubmit=e=>{
  e.preventDefault();const f=data(e.target),r=findSub(f.recipe);
