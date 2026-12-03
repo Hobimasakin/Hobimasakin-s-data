@@ -123,7 +123,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;min-wi
   <div class="tablewrap" id="productionTable"></div>
  </div>
 </section>
-<section id="pembelian" class="section"><div class="panel"><h2>Catat pembelian bahan</h2><form id="buyForm"><div><label>Tanggal</label><input name="date" type="date" required></div><div><label>Bahan</label><select name="ingredient" id="buyIngredient"></select></div><div><label>Qty masuk</label><input name="qty" type="number" step=".001" min=".001" required></div><div><label>Total pembelian (Rp)</label><input name="total" type="number" min="0" required></div><div><label>Supplier</label><input name="supplier"></div><div><label>Status pembayaran</label><select name="payment"><option>Lunas</option><option>Tempo</option></select></div><div class="form-actions"><button class="btn primary">Simpan pembelian</button></div></form></div><div class="panel" style="margin-top:12px"><h2>Riwayat pembelian</h2><div class="tablewrap" id="buyTable"></div></div></section>
+<section id="pembelian" class="section"><div class="panel"><h2>Catat pembelian bahan</h2><form id="buyForm"><div><label>Tanggal</label><input name="date" type="date" required></div><div><label>Bahan</label><select name="ingredient" id="buyIngredient"></select></div><div><label>Qty masuk</label><input name="qty" type="number" step=".001" min=".001" required></div><div><label>Total pembelian (Rp)</label><input name="total" type="number" min="0" required></div><div><label>Supplier</label><input name="supplier"></div><div><label>Status pembayaran</label><select name="payment"><option>Lunas</option><option>Tempo</option></select></div><div><label>Bukti struk (foto)</label><input name="receiptEvidence" id="buyReceiptEvidence" type="file" accept="image/jpeg,image/png,image/webp,image/*"><div class="muted">Foto struk akan disimpan bersama transaksi ini.</div></div><div class="form-actions"><button class="btn primary">Simpan pembelian</button></div></form></div><div class="panel" style="margin-top:12px"><h2>Riwayat pembelian</h2><div class="tablewrap" id="buyTable"></div></div></section>
 <section id="struk" class="section">
 <div class="panel"><div class="eyebrow">Belanja lebih praktis</div><h2>Scan struk belanja 🧾</h2><p class="muted">Foto struk atau pilih gambar dari galeri. OCR akan mencoba membaca nama barang dan nominal; periksa dan koreksi hasilnya sebelum disimpan.</p>
 <div class="grid"><div><label>File struk (PDF / JPG / PNG / WEBP)</label><input id="receiptFile" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,image/*" capture="environment"><div class="muted">Bisa pilih PDF hasil scan maupun foto JPG/PNG. PDF multi-halaman akan diproses per halaman.</div></div><div><label>Tanggal belanja</label><input id="receiptDate" type="date"><label>Nama toko / supplier</label><input id="receiptSupplier" placeholder="Contoh: Pasar / Toko Berkah"><label>Status pembayaran</label><select id="receiptPayment"><option>Lunas</option><option>Tempo</option></select></div></div>
@@ -158,6 +158,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 document.getElementById('today').textContent=new Date().toLocaleDateString('id-ID',{dateStyle:'full'});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
 function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function readEvidenceFile(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=reject;reader.readAsDataURL(file)})}
 function unitFactor(unit){
  const u=String(unit||'').trim().toLowerCase();
  if(['kg','kilogram','kilo'].includes(u))return 1000;
@@ -265,19 +266,27 @@ function renderPurchaseHistory(){
  const dates=Object.keys(groups).sort((a,b)=>b.localeCompare(a));
  host.innerHTML=dates.map(date=>{
   const rows=groups[date],total=rows.reduce((sum,p)=>sum+(Number(p.total)||0),0);
-  const paid=rows.filter(p=>String(p.payment||'Lunas').toLowerCase()==='lunas').reduce((s,p)=>s+(Number(p.total)||0),0);
-  const tempo=total-paid;
+  const paid=rows.filter(p=>String(p.payment||'Lunas').toLowerCase()==='lunas').reduce((sum,p)=>sum+(Number(p.total)||0),0),tempo=total-paid;
   const suppliers=[...new Set(rows.map(p=>p.supplier).filter(Boolean))];
-  const detail=table(['Bahan','Qty masuk','Total pembelian','Harga/unit','Supplier','Pembayaran','Aksi'],rows.map(p=>{
-   const ing=db.ingredients.find(i=>i.code===p.ingredient);
-   return [ing?.name||p.ingredient,`${Number(p.qty)||0} ${ing?.unit||p.unit||''}`,rupiah(p.total),rupiah((Number(p.total)||0)/(Number(p.qty)||1)),p.supplier||'-',p.payment||'Lunas',`<button class="btn small edit" onclick="editRecord('purchases',${p._index})">Edit</button> <button class="btn small danger" onclick="removeAt('purchases',${p._index})">Hapus</button>`];
-  }));
+  const transactions={};
+  rows.forEach(p=>{const key=p.receiptId||p.purchaseId||('legacy-'+p._index);if(!transactions[key])transactions[key]=[];transactions[key].push(p)});
+  const transactionCards=Object.entries(transactions).map(([key,items],idx)=>{
+   const first=items[0],receipt=(db.receipts||[]).find(r=>r.id===first.receiptId),evidence=first.evidenceData||receipt?.evidenceData;
+   const name=first.receiptId?'Transaksi struk '+(idx+1):'Input pembelian '+(idx+1);
+   const txTotal=items.reduce((sum,p)=>sum+(Number(p.total)||0),0);
+   const detail=table(['Bahan','Qty masuk','Total pembelian','Harga/unit','Supplier','Pembayaran','Aksi'],items.map(p=>{
+    const ing=db.ingredients.find(i=>i.code===p.ingredient);
+    return [ing?.name||p.ingredient,`${Number(p.qty)||0} ${ing?.unit||p.unit||''}`,rupiah(p.total),rupiah((Number(p.total)||0)/(Number(p.qty)||1)),p.supplier||'-',p.payment||'Lunas',`<button class="btn small edit" onclick="editRecord('purchases',${p._index})">Edit</button> <button class="btn small danger" onclick="removeAt('purchases',${p._index})">Hapus</button>`];
+   }));
+   const evidenceView=evidence?(`<div style="margin:8px 0"><div class="muted">Bukti struk: ${escapeHTML(first.evidenceName||receipt?.evidenceName||'Struk terlampir')}</div>${String(first.evidenceType||receipt?.evidenceType||'').startsWith('image/')?`<a href="${evidence}" target="_blank" rel="noopener"><img src="${evidence}" alt="Bukti struk" style="max-width:150px;max-height:190px;object-fit:contain;border:1px solid var(--line);border-radius:10px"></a>`:`<a href="${evidence}" target="_blank" rel="noopener">Buka bukti struk</a>`}</div>`):'<div class="muted" style="margin:8px 0">Bukti struk belum dilampirkan.</div>';
+   return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#fffdf9"><div class="toolbar"><div><b>${name}</b><div class="muted">${items.length} baris bahan · ${first.supplier||'Supplier tidak dicatat'} · ${first.payment||'Lunas'}</div></div><b>${rupiah(txTotal)}</b></div>${evidenceView}${detail}</div>`;
+  }).join('');
   return `<section class="purchase-day" style="border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;background:var(--panel)">
    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
-    <div><div class="eyebrow">Tanggal pembelian</div><h3 style="margin:3px 0">${date}</h3><div class="muted">${rows.length} item${rows.length===1?'':' pembelian'} · ${suppliers.length?suppliers.join(', '):'Supplier tidak dicatat'}</div></div>
+    <div><div class="eyebrow">Tanggal pembelian</div><h3 style="margin:3px 0">${date}</h3><div class="muted">${Object.keys(transactions).length} transaksi · ${rows.length} baris bahan · ${suppliers.length?suppliers.join(', '):'Supplier tidak dicatat'}</div></div>
     <div style="text-align:right"><div class="muted">Total belanja hari ini</div><div class="metric">${rupiah(total)}</div><div class="muted">Lunas ${rupiah(paid)} · Tempo ${rupiah(tempo)}</div></div>
    </div>
-   <div style="margin-top:12px">${detail}</div>
+   <div style="margin-top:12px">${transactionCards}</div>
   </section>`;
  }).join('');
 }
@@ -401,15 +410,17 @@ async function ensurePdfJs(){await loadScriptOnce(()=>!!window.pdfjsLib,'https:/
 async function readPdfReceipt(file){await ensurePdfJs();const bytes=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:bytes}).promise;let combined=[];for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){receiptStatus(`Membaca PDF halaman ${pageNo} dari ${pdf.numPages}...`);const page=await pdf.getPage(pageNo);const textContent=await page.getTextContent();const pageText=textContent.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('').trim();if(pageText.length>35){combined.push(`\n--- HALAMAN ${pageNo} ---\n${pageText}`);continue}await ensureTesseract();const viewport=page.getViewport({scale:2});const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const ctx=canvas.getContext('2d');await page.render({canvasContext:ctx,viewport}).promise;const result=await Tesseract.recognize(canvas,'ind+eng',{logger:m=>{if(m.status==='recognizing text')receiptStatus(`OCR PDF halaman ${pageNo}/${pdf.numPages}: ${Math.round((m.progress||0)*100)}%`)}});combined.push(`\n--- HALAMAN ${pageNo} ---\n${result.data.text||''}`);canvas.width=canvas.height=1}return combined.join('\n')}
 el('runOCR').onclick=async()=>{const file=receiptFile.files[0];if(!file){receiptStatus('Pilih file PDF atau foto struk terlebih dahulu.','alert bad');return}try{let text='';if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){text=await readPdfReceipt(file)}else{await ensureTesseract();const result=await Tesseract.recognize(file,'ind+eng',{logger:m=>{if(m.status==='recognizing text')receiptStatus('Sedang membaca gambar struk: '+Math.round((m.progress||0)*100)+'%')}});text=result.data.text||''}el('ocrRaw').value=text;receiptItems=parseReceiptText(text);el('receiptGrandTotal').dataset.manual='';renderReceiptRows();receiptStatus(`Selesai membaca ${file.name}. ${receiptItems.length} baris terdeteksi. Subtotal terbaca: ${rupiah(receiptMeta.subtotal)}; voucher/diskon: ${rupiah(receiptMeta.discount)}; estimasi total: ${rupiah(receiptMeta.grandTotal)}. Periksa angka sebelum disimpan.`, 'alert good')}catch(err){receiptStatus('Pemindaian gagal: '+err.message+'. Pastikan PDF tidak rusak/terkunci dan koneksi internet tersedia. Kamu masih bisa menempel teks struk atau mengisi baris manual.','alert bad')}};
 el('parseRaw').onclick=()=>{receiptItems=parseReceiptText(el('ocrRaw').value);el('receiptGrandTotal').dataset.manual='';renderReceiptRows();receiptStatus(`${receiptItems.length} baris terdeteksi dari teks. Subtotal ${rupiah(receiptMeta.subtotal)}; voucher ${rupiah(receiptMeta.discount)}; estimasi total ${rupiah(receiptMeta.grandTotal)}. Periksa hasilnya.`,receiptItems.length?'alert good':'alert bad')};
-el('saveReceipt').onclick=()=>{
+el('saveReceipt').onclick=async()=>{
  const date=el('receiptDate').value||today(),supplier=el('receiptSupplier').value.trim(),payment=el('receiptPayment').value;
+ const receiptFileObj=el('receiptFile').files[0];let evidenceData='',evidenceName='',evidenceType='';
+ if(receiptFileObj){if(receiptFileObj.size>5*1024*1024)return alert('Ukuran bukti struk maksimal 5 MB.');try{evidenceData=await readEvidenceFile(receiptFileObj);evidenceName=receiptFileObj.name;evidenceType=receiptFileObj.type||'application/octet-stream'}catch(err){return alert('File struk tidak bisa disimpan.')}}
  const valid=receiptItems.filter(x=>x.name.trim()&&Number(x.qty)>0&&Number(x.total)>0);if(!valid.length){alert('Belum ada baris valid. Isi nama bahan, qty, satuan, dan total baris.');return}
  let added=0,updated=0,warnings=[];db.receipts=db.receipts||[];const receiptId='STR-'+Date.now();
  const grossSubtotal=valid.reduce((a,x)=>a+Number(x.total),0),discount=Math.max(0,Number(receiptMeta.discount)||0),tax=Math.max(0,Number(receiptMeta.tax)||0);
  const allocFactor=grossSubtotal>0?1/grossSubtotal:0;
  valid.forEach((x,idx)=>{const unit=String(x.unit||'pcs').trim();let ing=db.ingredients.find(i=>i.name.trim().toLowerCase()===x.name.trim().toLowerCase());const allocatedDiscount=Number(x.total)*discount*allocFactor,allocatedTax=Number(x.total)*tax*allocFactor;const netLine=Math.max(0,Number(x.total)-allocatedDiscount+allocatedTax);if(!ing){let code='BHN-'+Date.now().toString().slice(-7)+'-'+idx;ing={code,name:x.name.trim(),category:'Belum dikategorikan',unit,stock:0,min:0,price:netLine/Number(x.qty),previous:0,supplier};db.ingredients.push(ing);added++}else if(String(ing.unit||'').trim().toLowerCase()===unit.toLowerCase()){ing.previous=Number(ing.price)||0;ing.price=netLine/Number(x.qty);ing.supplier=supplier||ing.supplier;updated++}else{warnings.push(`${x.name}: satuan struk “${unit}” berbeda dari master “${ing.unit}”; item ini tidak disimpan agar stok tidak salah hitung. Samakan satuan atau buat bahan terpisah.`);return}
  db.purchases.push({date,ingredient:ing.code,qty:Number(x.qty),total:netLine,supplier,payment,unit,source:'scan_struk',receiptId,grossTotal:Number(x.total),allocatedDiscount,allocatedTax});
- });db.receipts.push({id:receiptId,date,supplier,payment,itemCount:valid.length,subtotal:grossSubtotal,discount,tax,grandTotal:Number(receiptMeta.grandTotal)||Math.max(0,grossSubtotal-discount+tax),source:'OCR'});save();receiptItems=[];receiptMeta={discount:0,tax:0,grandTotal:null,subtotal:0,explicitGrandTotal:false};el('receiptGrandTotal').dataset.manual='';renderReceiptRows();el('ocrRaw').value='';receiptFile.value='';el('receiptPreviewWrap').style.display='none';el('receiptFileInfo').textContent='';if(receiptObjectUrl){URL.revokeObjectURL(receiptObjectUrl);receiptObjectUrl=null}receiptStatus(`Tersimpan! ${valid.length} item pembelian dicatat; ${added} bahan baru dibuat; ${updated} harga bahan diperbarui.${warnings.length?' Perhatian: '+warnings.join(' '):''}`,'alert '+(warnings.length?'':'good'));
+ });db.receipts.push({id:receiptId,date,supplier,payment,itemCount:valid.length,subtotal:grossSubtotal,discount,tax,grandTotal:Number(receiptMeta.grandTotal)||Math.max(0,grossSubtotal-discount+tax),source:'OCR',evidenceData,evidenceName,evidenceType});save();receiptItems=[];receiptMeta={discount:0,tax:0,grandTotal:null,subtotal:0,explicitGrandTotal:false};el('receiptGrandTotal').dataset.manual='';renderReceiptRows();el('ocrRaw').value='';receiptFile.value='';el('receiptPreviewWrap').style.display='none';el('receiptFileInfo').textContent='';if(receiptObjectUrl){URL.revokeObjectURL(receiptObjectUrl);receiptObjectUrl=null}receiptStatus(`Tersimpan! ${valid.length} item pembelian dicatat; ${added} bahan baru dibuat; ${updated} harga bahan diperbarui.${warnings.length?' Perhatian: '+warnings.join(' '):''}`,'alert '+(warnings.length?'':'good'));
 };
 
 db.subRecipes=db.subRecipes||[];
@@ -556,7 +567,15 @@ el('resepForm').onsubmit=e=>{
 resetNestedForm();save();
 };
 
-el('buyForm').onsubmit=e=>{e.preventDefault();let x=data(e.target),q=+x.qty,t=+x.total,ing=db.ingredients.find(i=>i.code===x.ingredient);db.purchases.push({date:x.date,ingredient:x.ingredient,qty:q,total:t,supplier:x.supplier,payment:x.payment});if(ing){ing.previous=ing.price;ing.price=t/q;ing.supplier=x.supplier}e.target.reset();save()};
+el('buyForm').onsubmit=async e=>{
+ e.preventDefault();const form=e.target,x=data(form),q=Number(x.qty),t=Number(x.total),ing=db.ingredients.find(i=>i.code===x.ingredient),file=el('buyReceiptEvidence').files[0];
+ let evidenceData='',evidenceName='',evidenceType='';
+ if(file){if(file.size>5*1024*1024)return alert('Ukuran foto struk maksimal 5 MB.');try{evidenceData=await readEvidenceFile(file);evidenceName=file.name;evidenceType=file.type||'image/jpeg'}catch(err){return alert('Foto struk tidak bisa dibaca. Coba pilih file lain.')}}
+ const purchaseId='BELI-'+Date.now();
+ db.purchases.push({purchaseId,date:x.date,ingredient:x.ingredient,qty:q,total:t,supplier:x.supplier,payment:x.payment,evidenceData,evidenceName,evidenceType});
+ if(ing){ing.previous=ing.price;ing.price=t/q;ing.supplier=x.supplier}
+ form.reset();save();
+};
 el('saleForm').onsubmit=e=>{e.preventDefault();let x=data(e.target),m=db.menus.find(m=>m.code===x.menu),q=+x.qty,cogs=menuCost(x.menu)*q;const made=db.productions.some(p=>p.menu===x.menu);if(made&&q>finishedStock(x.menu)&&!confirm('Penjualan melebihi stok produk jadi yang tercatat ('+finishedStock(x.menu)+' porsi). Tetap simpan?'))return;db.sales.push({date:x.date,order:x.order,channel:x.channel,menu:x.menu,qty:q,total:+x.total,cogs,status:x.status});e.target.reset();save()};
 el('previewProduction').onclick=renderProductionPreview;
 el('productionForm').elements.menu.addEventListener('change',renderProductionPreview);
