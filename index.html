@@ -123,7 +123,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;min-wi
   <div class="tablewrap" id="productionTable"></div>
  </div>
 </section>
-<section id="pembelian" class="section"><div class="panel"><h2>Catat pembelian bahan</h2><form id="buyForm"><div><label>Tanggal</label><input name="date" type="date" required></div><div><label>Bahan</label><select name="ingredient" id="buyIngredient"></select></div><div><label>Jumlah pack / unit dibeli</label><input name="qty" id="buyQty" type="number" step=".001" min=".001" required></div><div id="buyPackHint" class="muted">Untuk bahan baku, jumlah pack akan otomatis dikonversi ke gram.</div><div><label>Total pembelian (Rp)</label><input name="total" type="number" min="0" required></div><div><label>Supplier</label><input name="supplier"></div><div><label>Status pembayaran</label><select name="payment"><option>Lunas</option><option>Tempo</option></select></div><div><label>Bukti struk (foto)</label><input name="receiptEvidence" id="buyReceiptEvidence" type="file" accept="image/jpeg,image/png,image/webp,image/*"><div class="muted">Foto struk akan disimpan bersama transaksi ini.</div></div><div class="form-actions"><button class="btn primary">Simpan pembelian</button></div></form></div><div class="panel" style="margin-top:12px"><h2>Riwayat pembelian</h2><div class="tablewrap" id="buyTable"></div></div></section>
+<section id="pembelian" class="section"><div class="panel"><h2>Catat pembelian bahan</h2><form id="buyForm"><div><label>Tanggal</label><input name="date" type="date" required></div><div><label>Bahan</label><select name="ingredient" id="buyIngredient"></select></div><div><label>Jumlah pack / unit dibeli</label><input name="qty" id="buyQty" type="number" step=".001" min=".001" required></div><div id="buyPackHint" class="muted">Untuk bahan baku, jumlah pack akan otomatis dikonversi ke gram.</div><div><label>Total pembelian (Rp)</label><input name="total" type="number" min="0" required></div><div><label>Supplier</label><input name="supplier"></div><div><label>Status pembayaran</label><select name="payment"><option>Lunas</option><option>Tempo</option></select></div><div><label>Bukti struk (foto)</label><input name="receiptEvidence" id="buyReceiptEvidence" type="file" accept="image/jpeg,image/png,image/webp,image/*"><div class="muted">Foto struk akan disimpan bersama transaksi ini.</div></div><div class="form-actions"><button class="btn primary">Simpan pembelian</button></div></form></div><div class="panel" style="margin-top:12px"><h2>Rekap total pembelian</h2><p class="muted">Otomatis merangkum seluruh transaksi pembelian berdasarkan minggu, bulan, kategori, dan nama bahan/barang.</p><div id="purchaseRecap"></div></div><div class="panel" style="margin-top:12px"><h2>Riwayat pembelian</h2><div class="tablewrap" id="buyTable"></div></div></section>
 <section id="struk" class="section">
 <div class="panel"><div class="eyebrow">Belanja lebih praktis</div><h2>Scan struk belanja 🧾</h2><p class="muted">Foto struk atau pilih gambar dari galeri. OCR akan mencoba membaca nama barang dan nominal; periksa dan koreksi hasilnya sebelum disimpan.</p>
 <div class="grid"><div><label>File struk (PDF / JPG / PNG / WEBP)</label><input id="receiptFile" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,image/*" capture="environment"><div class="muted">Bisa pilih PDF hasil scan maupun foto JPG/PNG. PDF multi-halaman akan diproses per halaman.</div></div><div><label>Tanggal belanja</label><input id="receiptDate" type="date"><label>Nama toko / supplier</label><input id="receiptSupplier" placeholder="Contoh: Pasar / Toko Berkah"><label>Status pembayaran</label><select id="receiptPayment"><option>Lunas</option><option>Tempo</option></select></div></div>
@@ -268,7 +268,35 @@ function renderProduction(){
 function el(id){return document.getElementById(id)}
 function table(headers,rows){return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+headers.length+'" class="muted">Belum ada data</td></tr>')+'</tbody></table>'}
 function opts(items,key,label){return items.map(x=>`<option value="${x[key]}">${x[label]}</option>`).join('')}
+function renderPurchaseRecap(){
+ const host=el('purchaseRecap');if(!host)return;
+ if(!db.purchases.length){host.innerHTML='<div class="empty-note">Belum ada data pembelian untuk direkap.</div>';return}
+ const cats=['Bahan Baku','Packaging','Marketing','Lainnya'];
+ const ingredientByCode=new Map(db.ingredients.map(i=>[i.code,i]));
+ const weekKey=date=>{const d=new Date(date+'T12:00:00');if(Number.isNaN(d.getTime()))return 'Tanggal tidak valid';const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);const start=new Date(d);const end=new Date(d);end.setDate(end.getDate()+6);const fmt=x=>x.toISOString().slice(0,10);return {key:fmt(start),label:fmt(start)+' s.d. '+fmt(end)}};
+ const monthKey=date=>String(date||'').slice(0,7)||'Tanggal tidak diisi';
+ const weekly={},monthly={},items={};
+ db.purchases.forEach(p=>{
+  const amount=Number(p.total)||0,ing=ingredientByCode.get(p.ingredient),cat=cats.includes(ing?.category)?ing.category:'Lainnya',name=ing?.name||p.ingredient||'Barang tidak dikenal';
+  const wk=weekKey(p.date),mk=monthKey(p.date);
+  if(typeof wk==='string')return;
+  if(!weekly[wk.key])weekly[wk.key]={label:wk.label,cats:Object.fromEntries(cats.map(c=>[c,0])),total:0,count:0};
+  weekly[wk.key].cats[cat]+=amount;weekly[wk.key].total+=amount;weekly[wk.key].count++;
+  if(!monthly[mk])monthly[mk]={cats:Object.fromEntries(cats.map(c=>[c,0])),total:0,count:0};
+  monthly[mk].cats[cat]+=amount;monthly[mk].total+=amount;monthly[mk].count++;
+  const ik=mk+'|'+cat+'|'+name;
+  if(!items[ik])items[ik]={month:mk,category:cat,name,total:0,qty:0,unit:ing?.unit||p.unit||''};
+  items[ik].total+=amount;items[ik].qty+=Number(p.qty)||0;
+ });
+ const makeTable=(rows,periodLabel)=>'<div class="tablewrap"><table><thead><tr><th>'+periodLabel+'</th>'+cats.map(c=>'<th>'+c+'</th>').join('')+'<th>Total</th><th>Baris</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x.label+'</td>'+cats.map(c=>'<td>'+rupiah(x.cats[c])+'</td>').join('')+'<td><b>'+rupiah(x.total)+'</b></td><td>'+x.count+'</td></tr>').join('')+'</tbody></table></div>';
+ const weekRows=Object.entries(weekly).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,v])=>({...v,label:'Minggu '+v.label}));
+ const monthRows=Object.entries(monthly).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,v])=>({...v,label:k}));
+ const itemRows=Object.values(items).sort((a,b)=>b.month.localeCompare(a.month)||b.total-a.total);
+ const total=db.purchases.reduce((a,p)=>a+(Number(p.total)||0),0);
+ host.innerHTML='<div class="cards"><div class="card"><div class="muted">Total seluruh pembelian</div><div class="metric">'+rupiah(total)+'</div></div><div class="card"><div class="muted">Jumlah baris pembelian</div><div class="metric">'+db.purchases.length+'</div></div></div><h3>Rekap per minggu</h3>'+makeTable(weekRows,'Minggu')+'<h3 style="margin-top:18px">Rekap per bulan</h3>'+makeTable(monthRows,'Bulan')+'<h3 style="margin-top:18px">Rincian per bahan / barang per bulan</h3>'+table(['Bulan','Kategori','Bahan / Barang','Qty masuk','Total pembelian'],itemRows.map(x=>[x.month,x.category,x.name,Number(x.qty.toFixed(3)).toLocaleString('id-ID')+' '+x.unit,rupiah(x.total)]));
+}
 function renderPurchaseHistory(){
+ renderPurchaseRecap();
  const host=el('buyTable');
  if(!db.purchases.length){host.innerHTML='<div class="empty-note">Belum ada pembelian. Catat pembelian manual atau gunakan Scan Struk.</div>';return}
  const groups={};
