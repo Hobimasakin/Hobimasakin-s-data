@@ -426,12 +426,12 @@ function subRecipeCost(id,stack=new Set()){
   if(x.type==='ing'){const ing=db.ingredients.find(i=>i.code===x.ref);const q=ing?qtyInIngredientUnit(x.qty,x.unit,ing.unit):null;return sum+(q===null?0:q*(Number(ing.price)||0))}
   const child=findSub(x.ref);if(!child)return sum;
   const childCost=subRecipeCost(x.ref,next),childQty=Number(child.yieldQty)||1;
-  return sum+childCost*(Number(x.qty)||0)/childQty;
+  const used=qtyInIngredientUnit(Number(x.qty)||0,x.unit,child.yieldUnit);return sum+(used===null?0:childCost*used/childQty);
  },0);
  return total;
 }
 function subRecipeUnitCost(id){const r=findSub(id);return r&&Number(r.yieldQty)>0?subRecipeCost(id)/Number(r.yieldQty):0}
-function menuNestedCost(menu){return db.menuRecipeComponents.filter(x=>x.menu===menu).reduce((sum,x)=>sum+subRecipeUnitCost(x.recipeId)*(Number(x.qty)||0),0)}
+function menuNestedCost(menu){return db.menuRecipeComponents.filter(x=>x.menu===menu).reduce((sum,x)=>{const r=findSub(x.recipeId);const used=r?qtyInIngredientUnit(Number(x.qty)||0,x.unit,r.yieldUnit):null;return sum+(used===null?0:subRecipeUnitCost(x.recipeId)*used)},0)}
 function renderNestedRecipes(){
  const menuOpts=opts(db.menus,'code','name');
  el('nestedMenuSelect').innerHTML=menuOpts;
@@ -440,7 +440,7 @@ function renderNestedRecipes(){
   const lines=(r.items||[]).map(x=>x.type==='ing'?(db.ingredients.find(i=>i.code===x.ref)?.name||x.ref):('↳ '+(findSub(x.ref)?.name||'Sub-resep'))).join('<br>');
   return [escapeHTML(r.name),r.scope==='shared'?'Bersama':'Khusus',r.mode==='stocked'?'Produksi terpisah':'Produksi langsung',r.yieldQty+' '+r.yieldUnit,rupiah(subRecipeCost(r.id)),rupiah(subRecipeUnitCost(r.id)),lines||'-','<button class="btn small danger" onclick="deleteSubRecipe(\''+r.id+'\')">Hapus</button>'];
  }));
- el('menuComponentTable').innerHTML=table(['Menu','Komponen','Peran','Pemakaian','Metode','HPP komponen'],db.menuRecipeComponents.map((x,i)=>[db.menus.find(m=>m.code===x.menu)?.name||x.menu,findSub(x.recipeId)?.name||'Komponen dihapus',x.role,x.qty+' '+x.unit,findSub(x.recipeId)?.mode==='stocked'?'Stok terpisah':'Langsung',rupiah(subRecipeUnitCost(x.recipeId)*x.qty),'<button class="btn small danger" onclick="removeMenuComponent('+i+')">Lepas</button>']));
+ el('menuComponentTable').innerHTML=table(['Menu','Komponen','Peran','Pemakaian','Metode','HPP komponen','Aksi'],db.menuRecipeComponents.map((x,i)=>[db.menus.find(m=>m.code===x.menu)?.name||x.menu,findSub(x.recipeId)?.name||'Komponen dihapus',x.role,x.qty+' '+x.unit,findSub(x.recipeId)?.mode==='stocked'?'Stok terpisah':'Langsung',rupiah(subRecipeUnitCost(x.recipeId)*x.qty),'<button class="btn small danger" onclick="removeMenuComponent('+i+')">Lepas</button>']));
  el('nestedCostTable').innerHTML=table(['Menu','HPP resep lama','HPP komponen bertingkat','Total HPP estimasi','Harga jual','Margin estimasi'],db.menus.map(m=>[m.name,rupiah(menuCostLegacy(m.code)),rupiah(menuNestedCost(m.code)),rupiah(menuCostLegacy(m.code)+menuNestedCost(m.code)),rupiah(m.price),rupiah(m.price-menuCostLegacy(m.code)-menuNestedCost(m.code))]));
 }
 function menuCostLegacy(id){return actualMenuCostPerPortionLegacy(id)}
@@ -472,6 +472,7 @@ el('nestedRecipeForm').onsubmit=e=>{
 el('menuComponentForm').onsubmit=e=>{
  e.preventDefault();const f=data(e.target),r=findSub(f.recipe);
  if(!r)return alert('Pilih komponen yang valid.');
+ if(qtyInIngredientUnit(Number(f.qty),f.unit,r.yieldUnit)===null)return alert('Satuan pemakaian harus sesuai dengan satuan hasil komponen ('+r.yieldUnit+').');
  if(r.scope==='private'&&db.menuRecipeComponents.some(x=>x.recipeId===r.id&&x.menu!==f.menu))return alert('Komponen khusus hanya boleh dipakai satu menu.');
  db.menuRecipeComponents.push({menu:f.menu,recipeId:f.recipe,role:f.role,qty:Number(f.qty),unit:f.unit});
  e.target.reset();save();
