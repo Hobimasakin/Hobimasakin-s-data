@@ -461,15 +461,16 @@ el('saveReceipt').onclick=async()=>{
  const grossSubtotal=valid.reduce((a,x)=>a+Number(x.total),0),discount=Math.max(0,Number(receiptMeta.discount)||0),tax=Math.max(0,Number(receiptMeta.tax)||0);
  const allocFactor=grossSubtotal>0?1/grossSubtotal:0;
  valid.forEach((x,idx)=>{const unit=String(x.unit||'pcs').trim().toLowerCase();let ing=db.ingredients.find(i=>i.name.trim().toLowerCase()===x.name.trim().toLowerCase());const allocatedDiscount=Number(x.total)*discount*allocFactor,allocatedTax=Number(x.total)*tax*allocFactor,netLine=Math.max(0,Number(x.total)-allocatedDiscount+allocatedTax);if(!ing){let code='BHN-'+Date.now().toString().slice(-7)+'-'+idx;const mass=qtyInIngredientUnit(Number(x.qty),unit,'g');ing={code,name:x.name.trim(),category:'Bahan Baku',subCategory:'',packWeightGrams:0,unit:mass!==null?'g':unit,stock:0,min:0,price:mass!==null?netLine/mass:netLine/Number(x.qty),previous:0,supplier};db.ingredients.push(ing);added++}
- let stockQty=Number(x.qty),stockUnit=unit,packQty=null,packWeight=0;
+ let stockQty=Number(x.qty),stockUnit=unit,packQty=null,packWeight=0,packContentQty=0,packContentUnit='';
  if(ing.category==='Bahan Baku'){
   const mass=qtyInIngredientUnit(Number(x.qty),unit,'g');
   if(mass!==null){stockQty=mass;stockUnit='g'}
   else if(['pack','pak','bks','bungkus','dus'].includes(unit)&&Number(ing.packWeightGrams)>0){packQty=Number(x.qty);packWeight=Number(ing.packWeightGrams);stockQty=packQty*packWeight;stockUnit='g'}
-  else{warnings.push(`\${x.name}: satuan struk “\${unit}” belum bisa dikonversi ke gram. Isi berat pack pada Master Bahan atau koreksi satuan.`);return}
- }else if(String(ing.unit||'').trim().toLowerCase()!==unit){warnings.push(`\${x.name}: satuan struk “\${unit}” berbeda dari master “\${ing.unit}”; item ini tidak disimpan.`);return}
+  else{warnings.push(`${x.name}: satuan struk “${unit}” belum bisa dikonversi ke gram. Isi berat pack pada Master Bahan atau koreksi satuan.`);return}
+ }else if(ing.category==='Packaging'&&['pack','pak','bks','bungkus','dus'].includes(unit)&&Number(ing.packContentQty)>0){packQty=Number(x.qty);packContentQty=Number(ing.packContentQty);packContentUnit=ing.packContentUnit||ing.unit||'pcs';stockQty=packQty*packContentQty;stockUnit=packContentUnit}
+ else if(String(ing.unit||'').trim().toLowerCase()!==unit){warnings.push(`${x.name}: satuan struk “${unit}” berbeda dari master “${ing.unit}”; item ini tidak disimpan.`);return}
  ing.previous=Number(ing.price)||0;ing.price=netLine/stockQty;ing.supplier=supplier||ing.supplier;updated++;
- db.purchases.push({date,ingredient:ing.code,qty:stockQty,unit:stockUnit,packQty,packWeightGrams:packWeight,total:netLine,supplier,payment,source:'scan_struk',receiptId,grossTotal:Number(x.total),allocatedDiscount,allocatedTax});
+ db.purchases.push({date,ingredient:ing.code,qty:stockQty,unit:stockUnit,packQty,packWeightGrams:packWeight,packContentQty,packContentUnit,total:netLine,supplier,payment,source:'scan_struk',receiptId,grossTotal:Number(x.total),allocatedDiscount,allocatedTax});
  });;db.receipts.push({id:receiptId,date,supplier,payment,itemCount:valid.length,subtotal:grossSubtotal,discount,tax,grandTotal:Number(receiptMeta.grandTotal)||Math.max(0,grossSubtotal-discount+tax),source:'OCR',evidenceData,evidenceName,evidenceType});save();receiptItems=[];receiptMeta={discount:0,tax:0,grandTotal:null,subtotal:0,explicitGrandTotal:false};el('receiptGrandTotal').dataset.manual='';renderReceiptRows();el('ocrRaw').value='';receiptFile.value='';el('receiptPreviewWrap').style.display='none';el('receiptFileInfo').textContent='';if(receiptObjectUrl){URL.revokeObjectURL(receiptObjectUrl);receiptObjectUrl=null}receiptStatus(`Tersimpan! ${valid.length} item pembelian dicatat; ${added} bahan baru dibuat; ${updated} harga bahan diperbarui.${warnings.length?' Perhatian: '+warnings.join(' '):''}`,'alert '+(warnings.length?'':'good'));
 };
 
