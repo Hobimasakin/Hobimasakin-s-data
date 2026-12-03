@@ -178,6 +178,11 @@ function unitFactor(unit){
  if(['pcs','pc','piece','buah','butir','unit'].includes(u))return 1;
  return null;
 }
+function syncRecipeUnits(ingredientSelect,unitSelect){
+ const ing=db.ingredients.find(i=>i.code===ingredientSelect.value);
+ if(ing?.category==='Bahan Baku'){unitSelect.innerHTML='<option value="g">gram (g)</option>';unitSelect.value='g'}
+ else if(!unitSelect.options.length||unitSelect.options.length===1){unitSelect.innerHTML='<option value="g">gram (g)</option><option value="kg">kilogram (kg)</option><option value="ml">mililiter (ml)</option><option value="l">liter (L)</option><option value="pcs">pcs/butir</option>'}
+}
 function qtyInIngredientUnit(qty,fromUnit,toUnit){
  const f=unitFactor(fromUnit),t=unitFactor(toUnit);
  if(f===null||t===null)return String(fromUnit||'').toLowerCase()===String(toUnit||'').toLowerCase()?Number(qty):null;
@@ -438,7 +443,7 @@ function quickAddIngredientRow(){
  const wrap=el('quickIngredientRows'),row=document.createElement('div');row.className='quick-ing-row';
  row.style.cssText='display:grid;grid-template-columns:minmax(170px,2fr) minmax(85px,1fr) minmax(85px,1fr) auto;gap:8px;align-items:end;padding:7px 0;border-bottom:1px solid var(--line)';
  row.innerHTML='<div><label>Bahan baku</label><select class="quick-ing">'+opts(db.ingredients,'code','name')+'</select></div><div><label>Jumlah</label><input class="quick-qty" type="number" min="0.001" step="0.001" required placeholder="100"></div><div><label>Satuan</label><select class="quick-unit"><option>g</option><option>kg</option><option>ml</option><option>l</option><option>pcs</option></select></div><button class="btn danger" type="button">Hapus</button>';
- wrap.appendChild(row);row.querySelector('button').onclick=()=>row.remove();
+ wrap.appendChild(row);const ingSelect=row.querySelector('.quick-ing'),unitSelect=row.querySelector('.quick-unit');ingSelect.addEventListener('change',()=>syncRecipeUnits(ingSelect,unitSelect));syncRecipeUnits(ingSelect,unitSelect);row.querySelector('button').onclick=()=>row.remove();
 }
 function resetQuickComponent(){
  el('quickComponentForm').reset();el('quickIngredientRows').innerHTML='';quickAddIngredientRow();
@@ -553,6 +558,7 @@ function addRecipeEntryRow(ingredient='',qty='',unit=''){
  row.style.cssText='display:grid;grid-template-columns:minmax(150px,2fr) minmax(90px,1fr) minmax(90px,1fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)';
  row.innerHTML=`<div><label>Bahan baku</label><select class="recipe-ing">${opts(db.ingredients,'code','name')}</select></div><div><label>Jumlah</label><input class="recipe-qty" type="number" min="0.001" step="0.001" value="${qty}" placeholder="500"></div><div><label>Satuan</label><select class="recipe-unit"><option value="g">gram (g)</option><option value="kg">kilogram (kg)</option><option value="ml">mililiter (ml)</option><option value="l">liter (L)</option><option value="pcs">pcs/butir</option></select></div><button type="button" class="btn danger remove-recipe-row">Hapus</button>`;
  wrap.appendChild(row);if(ingredient)row.querySelector('.recipe-ing').value=ingredient;if(unit)row.querySelector('.recipe-unit').value=unit;
+ const ingSelect=row.querySelector('.recipe-ing'),unitSelect=row.querySelector('.recipe-unit');ingSelect.addEventListener('change',()=>syncRecipeUnits(ingSelect,unitSelect));syncRecipeUnits(ingSelect,unitSelect);
  row.querySelector('.remove-recipe-row').onclick=()=>{row.remove();if(!wrap.children.length)addRecipeEntryRow()};
 }
 function resetRecipeRows(){el('recipeEntryRows').innerHTML='';addRecipeEntryRow()}
