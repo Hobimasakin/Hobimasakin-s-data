@@ -205,10 +205,21 @@ function unitFactor(unit){
  return null;
 }
 function syncRecipeUnits(ingredientSelect,unitSelect){
- const ing=db.ingredients.find(i=>i.code===ingredientSelect.value);
- if(ing?.category==='Bahan Baku'){const u=String(ing.unit||'g').toLowerCase(),mass=['g','gr','gram','grams','kg'].includes(u),pack=Number(ing.packWeightGrams)||0;unitSelect.innerHTML=mass?'<option value="pack">pack</option><option value="g">gram (g)</option><option value="kg">kilogram (kg)</option>':'<option value="pack">pack</option><option value="butir">butir</option><option value="pcs">pcs</option>';if(pack<=0)unitSelect.querySelector('option[value="pack"]').disabled=true;unitSelect.value=mass?'g':(u==='pcs'?'pcs':'butir')}
- else if(ing?.category==='Packaging'){const u=ing.packContentUnit||ing.unit||'pcs';unitSelect.innerHTML='<option value="pack">pack</option>'+(u==='g'?'<option value="g">gram (g)</option>':'<option value="pcs">pcs</option>');unitSelect.value=u}
- else if(!unitSelect.options.length||unitSelect.options.length===1){unitSelect.innerHTML='<option value="g">gram (g)</option><option value="kg">kilogram (kg)</option><option value="ml">mililiter (ml)</option><option value="l">liter (L)</option><option value="pcs">pcs/butir</option>'}
+ const ing=db.ingredients.find(i=>i.code===ingredientSelect.value),preferred=unitSelect.value;
+ if(!ing)return;
+ if(ing.category==='Bahan Baku'){
+  const u=String(ing.unit||'g').toLowerCase(),mass=['g','gr','gram','grams','kg'].includes(u),pack=Number(ing.packWeightGrams)||0;
+  unitSelect.innerHTML=mass?'<option value="pack">pack</option><option value="g">gram (g)</option><option value="kg">kilogram (kg)</option>':'<option value="pack">pack</option><option value="butir">butir</option><option value="pcs">pcs</option>';
+  if(pack<=0)unitSelect.querySelector('option[value="pack"]').disabled=true;
+  unitSelect.value=[...unitSelect.options].some(o=>o.value===preferred&&!o.disabled)?preferred:(mass?'g':(u==='pcs'?'pcs':'butir'));
+ }else if(ing.category==='Packaging'){
+  const u=ing.packContentUnit||ing.unit||'pcs';
+  unitSelect.innerHTML='<option value="pack">pack</option>'+(u==='g'?'<option value="g">gram (g)</option>':'<option value="pcs">pcs</option>');
+  unitSelect.value=[...unitSelect.options].some(o=>o.value===preferred)?preferred:u;
+ }else{
+  unitSelect.innerHTML='<option value="pack">pack</option><option value="kg">kilogram (kg)</option><option value="g">gram (g)</option><option value="butir">butir</option><option value="pcs">pcs</option>';
+  unitSelect.value=[...unitSelect.options].some(o=>o.value===preferred)?preferred:(ing.unit||'pcs');
+ }
 }
 function qtyInIngredientUnit(qty,fromUnit,toUnit,ingredient=null){
  const from=String(fromUnit||'').toLowerCase(),to=String(toUnit||'').toLowerCase();if(from==='pack'&&ingredient){const size=openingStockPackSize(ingredient.category,ingredient.packWeightGrams,ingredient.packContentQty);if(size<=0)return null;return qtyInIngredientUnit(Number(qty)*size,ingredient.unit,toUnit)}if(to==='pack'&&ingredient){const size=openingStockPackSize(ingredient.category,ingredient.packWeightGrams,ingredient.packContentQty);if(size<=0)return null;const base=qtyInIngredientUnit(qty,fromUnit,ingredient.unit);return base===null?null:base/size}
