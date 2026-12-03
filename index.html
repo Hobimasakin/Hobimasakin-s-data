@@ -206,11 +206,12 @@ function unitFactor(unit){
 }
 function syncRecipeUnits(ingredientSelect,unitSelect){
  const ing=db.ingredients.find(i=>i.code===ingredientSelect.value);
- if(ing?.category==='Bahan Baku'){const u=String(ing.unit||'g').toLowerCase(),mass=['g','gr','gram','grams','kg'].includes(u);unitSelect.innerHTML=mass?'<option value="g">gram (g)</option><option value="kg">kilogram (kg)</option>':'<option value="butir">butir</option><option value="pcs">pcs</option>';unitSelect.value=mass?'g':(u==='pcs'?'pcs':'butir')}
- else if(ing?.category==='Packaging'){const u=ing.packContentUnit||ing.unit||'pcs';unitSelect.innerHTML=u==='g'?'<option value="g">gram (g)</option>':'<option value="pcs">pcs</option>';unitSelect.value=u}
+ if(ing?.category==='Bahan Baku'){const u=String(ing.unit||'g').toLowerCase(),mass=['g','gr','gram','grams','kg'].includes(u),pack=Number(ing.packWeightGrams)||0;unitSelect.innerHTML=mass?'<option value="pack">pack</option><option value="g">gram (g)</option><option value="kg">kilogram (kg)</option>':'<option value="pack">pack</option><option value="butir">butir</option><option value="pcs">pcs</option>';if(pack<=0)unitSelect.querySelector('option[value="pack"]').disabled=true;unitSelect.value=mass?'g':(u==='pcs'?'pcs':'butir')}
+ else if(ing?.category==='Packaging'){const u=ing.packContentUnit||ing.unit||'pcs';unitSelect.innerHTML='<option value="pack">pack</option>'+(u==='g'?'<option value="g">gram (g)</option>':'<option value="pcs">pcs</option>');unitSelect.value=u}
  else if(!unitSelect.options.length||unitSelect.options.length===1){unitSelect.innerHTML='<option value="g">gram (g)</option><option value="kg">kilogram (kg)</option><option value="ml">mililiter (ml)</option><option value="l">liter (L)</option><option value="pcs">pcs/butir</option>'}
 }
-function qtyInIngredientUnit(qty,fromUnit,toUnit){
+function qtyInIngredientUnit(qty,fromUnit,toUnit,ingredient=null){
+ const from=String(fromUnit||'').toLowerCase(),to=String(toUnit||'').toLowerCase();if(from==='pack'&&ingredient){const size=openingStockPackSize(ingredient.category,ingredient.packWeightGrams,ingredient.packContentQty);if(size<=0)return null;return qtyInIngredientUnit(Number(qty)*size,ingredient.unit,toUnit)}if(to==='pack'&&ingredient){const size=openingStockPackSize(ingredient.category,ingredient.packWeightGrams,ingredient.packContentQty);if(size<=0)return null;const base=qtyInIngredientUnit(qty,fromUnit,ingredient.unit);return base===null?null:base/size}
  const f=unitFactor(fromUnit),t=unitFactor(toUnit);
  if(f===null||t===null)return String(fromUnit||'').toLowerCase()===String(toUnit||'').toLowerCase()?Number(qty):null;
  const dimension=(u)=>['kg','kilogram','kilo','g','gr','gram','grams'].includes(String(u||'').toLowerCase())?'mass':
@@ -220,7 +221,7 @@ function qtyInIngredientUnit(qty,fromUnit,toUnit){
 }
 function recipeQtyPerPortion(r){
  const ing=db.ingredients.find(i=>i.code===r.ingredient);if(!ing)return 0;
- const q=qtyInIngredientUnit(Number(r.qty)||0,r.unit||ing.unit,ing.unit);
+ const q=qtyInIngredientUnit(Number(r.qty)||0,r.unit||ing.unit,ing.unit,ing);
  return q===null?0:q/(Number(r.batchYield)||1);
 }
 function actualMenuCostPerPortionLegacy(menuCode){return actualMenuCostPerPortion(menuCode)}
@@ -519,7 +520,7 @@ el('quickComponentForm').onsubmit=e=>{
  e.preventDefault();const f=data(e.target),rows=[...el('quickIngredientRows').querySelectorAll('.quick-ing-row')];
  const items=rows.map(row=>({type:'ing',ref:row.querySelector('.quick-ing').value,qty:Number(row.querySelector('.quick-qty').value),unit:row.querySelector('.quick-unit').value})).filter(x=>x.ref&&x.qty>0);
  if(!items.length)return alert('Tambahkan minimal satu bahan untuk resep komponen.');
- for(const x of items){const ing=db.ingredients.find(i=>i.code===x.ref);if(!ing||qtyInIngredientUnit(x.qty,x.unit,ing.unit)===null)return alert('Satuan salah untuk bahan '+(ing?.name||x.ref)+'. Sesuaikan dengan satuan bahan baku.')}
+ for(const x of items){const ing=db.ingredients.find(i=>i.code===x.ref);if(!ing||qtyInIngredientUnit(x.qty,x.unit,ing.unit,ing)===null)return alert('Satuan salah untuk bahan '+(ing?.name||x.ref)+'. Sesuaikan dengan satuan bahan baku.')}
  const id=safeId(),r={id,name:f.name.trim(),scope:f.scope,mode:f.mode,yieldQty:Number(f.yieldQty),yieldUnit:f.yieldUnit,notes:'',items};
  if(qtyInIngredientUnit(Number(f.useQty),f.useUnit,f.yieldUnit)===null)return alert('Satuan pemakaian harus sesuai dengan satuan hasil resep komponen.');
  db.subRecipes.push(r);
@@ -557,7 +558,7 @@ function subRecipeCost(id,stack=new Set()){
  const r=findSub(id);if(!r||stack.has(id))return 0;
  const next=new Set(stack);next.add(id);
  const total=(r.items||[]).reduce((sum,x)=>{
-  if(x.type==='ing'){const ing=db.ingredients.find(i=>i.code===x.ref);const q=ing?qtyInIngredientUnit(x.qty,x.unit,ing.unit):null;return sum+(q===null?0:q*(Number(ing.price)||0))}
+  if(x.type==='ing'){const ing=db.ingredients.find(i=>i.code===x.ref);const q=ing?qtyInIngredientUnit(x.qty,x.unit,ing.unit,ing):null;return sum+(q===null?0:q*(Number(ing.price)||0))}
   const child=findSub(x.ref);if(!child)return sum;
   const childCost=subRecipeCost(x.ref,next),childQty=Number(child.yieldQty)||1;
   const used=qtyInIngredientUnit(Number(x.qty)||0,x.unit,child.yieldUnit);return sum+(used===null?0:childCost*used/childQty);
