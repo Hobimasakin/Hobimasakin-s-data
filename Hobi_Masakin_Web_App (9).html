@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hobi Masakin | Business System</title>
+<style>
+:root{--wine:#743b46;--wine-dark:#512832;--cream:#fffaf2;--ivory:#f7efe3;--peach:#f3dfd2;--brown:#65483d;--text:#46352f;--muted:#8c766d;--green:#62845d;--red:#b65b55;--line:#eadccf;--gold:#d7aa70}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 ui-rounded,"Nunito",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--cream);color:var(--text)}
+header{background:linear-gradient(115deg,var(--wine-dark),var(--wine));color:#fffaf2;padding:17px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 5px 18px #51283222}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:48px;height:48px;border-radius:17px;background:#fff3e5;color:var(--wine);display:grid;place-items:center;font-size:26px;box-shadow:inset 0 0 0 2px #e7c9b6}.brand h1{font-family:Georgia,serif;font-size:22px;letter-spacing:.3px;margin:0}.brand small{display:block;color:#f3dcd0;opacity:.95}.header-date{font-size:12px;color:#f3dcd0}
+.wrap{max-width:1250px;margin:auto;padding:18px}nav{display:flex;gap:7px;overflow:auto;margin-bottom:17px;padding:4px 1px 9px}nav button,.btn{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#fffdf9;color:var(--brown);font-weight:750;cursor:pointer;white-space:nowrap;box-shadow:0 2px 5px #65483d0b;transition:.18s}nav button:hover,.btn:hover{transform:translateY(-1px);border-color:#d8b7a4}nav button.active,.btn.primary{background:var(--wine);border-color:var(--wine);color:#fffaf2}.btn.danger{background:#fff0ed;color:#a3433d;border-color:#f0d0c8}.btn.small{padding:6px 9px;border-radius:10px;font-size:11px}.btn.edit{background:#f7eadc;color:#754b39;border-color:#ead3c0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}.card,.panel{background:#fffdf9;border:1px solid var(--line);border-radius:19px;padding:16px;box-shadow:0 5px 16px #65483d0a}.card{position:relative;overflow:hidden}.card:after{content:"";position:absolute;width:55px;height:55px;border-radius:50%;background:var(--ivory);right:-17px;top:-17px}.metric{font-size:23px;font-weight:850;margin-top:5px;color:var(--wine)}.muted{color:var(--muted);font-size:12px}.section{display:none}.section.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #e5d6c9;border-radius:12px;background:#fffefa;color:var(--text);font:inherit;margin:4px 0 10px;outline:none}input:focus,select:focus,textarea:focus{border-color:#b77e78;box-shadow:0 0 0 3px #f3e3df}label{font-size:12px;font-weight:800;color:var(--brown)}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.form-actions{grid-column:1/-1;display:flex;gap:8px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;min-width:650px;overflow:hidden;border:1px solid var(--line);border-radius:13px}th,td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:left}th{background:#f6ede3;color:var(--brown);position:sticky;top:0;font-size:11px;text-transform:uppercase;letter-spacing:.35px}tbody tr:nth-child(even){background:#fffaf4}tbody tr:last-child td{border-bottom:0}.tablewrap{overflow:auto;max-height:440px;border-radius:13px}.alert{padding:12px 13px;border-radius:13px;margin:7px 0;background:#fff4e6;border:1px solid #f0d7b8}.good{background:#f0f7ed;border-color:#d2e4ca}.bad{background:#fff0ed;border-color:#f1d0c9}h2{font-family:Georgia,serif;font-size:20px;color:var(--wine);margin:4px 0 13px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.eyebrow{color:#a47b68;text-transform:uppercase;font-size:10px;font-weight:850;letter-spacing:1.5px}.welcome{background:linear-gradient(120deg,#f8e9dc,#fff8ee);border:1px solid #edd8c8;border-radius:20px;padding:17px 19px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.welcome strong{font:20px Georgia,serif;color:var(--wine)}.welcome .doodle{font-size:32px}
+.modal-backdrop{position:fixed;inset:0;background:#2d1c1c88;display:none;align-items:center;justify-content:center;padding:16px;z-index:99}.modal-backdrop.open{display:flex}.modal{background:var(--cream);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(620px,100%);max-height:88vh;overflow:auto;box-shadow:0 18px 55px #25141444}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.modal-head h2{margin:0 0 12px}.modal-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.empty-note{background:#f8f0e7;border-radius:12px;padding:12px;color:var(--muted)}
+.receipt-totals{background:#fff8ee;border:1px solid #ead9c9;border-radius:14px;padding:14px}
+.receipt-totals input[readonly]{background:#f3eee8;font-weight:700}
+.receipt-total-strong{font-weight:800;color:var(--accent)}
+#receiptRows table{min-width:760px}
+#receiptRows input{min-width:80px}
+
+@media(max-width:600px){.wrap{padding:12px}.brand h1{font-size:19px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{font-size:18px}.welcome strong{font-size:17px}.panel{padding:13px}}
+</style></head><body>
+<header><div class="brand"><div class="brand-mark" aria-label="Ilustrasi mangkuk adonan">🥣</div><div><h1>Hobi Masakin</h1><small>by Nana · Business Kitchen Journal · Receipt Parser IDR</small></div></div><div class="header-date" id="today"></div></header>
+<div class="wrap"><nav id="nav">
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="bahan">Bahan Baku</button><button data-tab="menu">Menu & HPP</button><button data-tab="resep">Resep</button><button data-tab="produksi">Produksi</button><button data-tab="pembelian">Pembelian</button><button data-tab="struk">Scan Struk 🧾</button><button data-tab="penjualan">Penjualan</button><button data-tab="biaya">Pengeluaran</button><button data-tab="laporan">Laporan</button><button data-tab="backup">Backup</button>
+</nav>
+<section id="dashboard" class="section active">
+<div class="welcome"><div><div class="eyebrow">Dapur rapi, usaha happy</div><strong>Halo, Hobi Masakin! Yuk cek dapur hari ini.</strong><div class="muted">Pantau penjualan, biaya, stok, dan keuntungan dalam satu tempat.</div></div><div class="doodle">🍰✨</div></div><div class="cards" id="metrics"></div><div class="grid"><div class="panel"><h2>Notifikasi</h2><div id="alerts"></div></div><div class="panel"><h2>Ringkasan operasional</h2><div id="summary"></div></div></div>
+</section>
+<section id="bahan" class="section"><div class="panel"><h2>Master bahan baku</h2><form id="bahanForm">
+<div><label>Kode bahan</label><input name="code" required placeholder="BHN001"></div><div><label>Nama bahan</label><input name="name" required placeholder="Ayam fillet"></div><div><label>Kategori</label><input name="category" placeholder="Protein"></div><div><label>Satuan dasar</label><input name="unit" required placeholder="gram / ml / pcs"></div><div><label>Stok awal</label><input name="stock" type="number" step=".001" value="0"></div><div><label>Stok minimum</label><input name="min" type="number" step=".001" value="0"></div><div><label>Harga beli terakhir (Rp per satuan dasar)</label><input name="price" type="number" min="0" required></div><div><label>Supplier terakhir</label><input name="supplier"></div><div><label>Harga sebelumnya (Rp)</label><input name="previous" type="number" min="0" value="0"></div>
+<div class="form-actions"><button class="btn primary">Simpan bahan</button></div></form></div><div class="panel" style="margin-top:12px"><div class="toolbar"><h2>Daftar bahan</h2><input id="searchBahan" placeholder="Cari bahan..." style="max-width:230px"></div><div class="tablewrap" id="bahanTable"></div></div></section>
+<section id="menu" class="section"><div class="panel"><h2>Tambah menu</h2><form id="menuForm"><div><label>Kode menu</label><input name="code" required placeholder="MNU001"></div><div><label>Nama menu</label><input name="name" required></div><div><label>Kategori</label><input name="category"></div><div><label>Harga jual (Rp)</label><input name="price" type="number" required min="0"></div><div class="form-actions"><button class="btn primary">Simpan menu</button></div></form></div><div class="panel" style="margin-top:12px"><h2>Menu dan kalkulasi HPP</h2><div class="tablewrap" id="menuTable"></div></div></section>
+<section id="resep" class="section">
+<div class="panel">
+ <div class="eyebrow">Recipe & batch costing</div><h2>Resep dan takaran sekali masak 🍳</h2>
+ <p class="muted">Masukkan takaran bahan untuk satu kali proses memasak (satu batch). Kamu tidak perlu tahu pembagian per porsi terlebih dahulu; hasil porsi aktual dicatat setelah memasak. Qty bisa memakai gram, kg, ml, liter, atau pcs. Sistem mengonversi ke satuan dasar bahan untuk HPP dan stok.</p>
+ <form id="resepForm">
+  <div><label>Menu</label><select name="menu" id="recipeMenu" required></select></div>
+  <div><label>Perkiraan hasil (opsional, porsi)</label><input name="batchYield" type="number" min="0.001" step="0.001" value="" placeholder="Isi jika tahu, boleh dikosongkan"></div>
+  <div class="form-actions"><button class="btn" type="button" id="addRecipeIngredient">+ Tambah bahan</button></div>
+  <div style="grid-column:1/-1"><div class="tablewrap" id="recipeEntryRows"></div></div>
+  <div class="form-actions"><button class="btn primary" type="submit">Simpan resep lengkap</button><button class="btn" type="reset" id="resetRecipe">Kosongkan</button></div>
+ </form>
+ <div class="alert good" style="margin-top:12px">Masukkan total bahan yang dipakai untuk satu kali masak. Hasil porsi aktual akan kamu isi di menu Produksi setelah selesai memasak; HPP per porsi dihitung dari hasil aktual tersebut.</div>
+</div>
+<div class="panel" style="margin-top:12px"><h2>Daftar resep per menu</h2><div class="tablewrap" id="recipeTable"></div></div>
+</section>
+<section id="produksi" class="section">
+ <div class="panel">
+  <div class="eyebrow">Production planning & control</div>
+  <h2>Rencana dan pencatatan produksi 👩‍🍳</h2>
+  <p class="muted">Satu batch berarti satu kali proses memasak sesuai resep. Masukkan berapa batch yang dibuat dan berapa porsi jadi yang benar-benar dihasilkan. Kamu tidak perlu membagi resep menjadi takaran per porsi.</p>
+  <form id="productionForm">
+   <div><label>Tanggal produksi</label><input name="date" type="date" required></div>
+   <div><label>Menu</label><select name="menu" id="productionMenu" required></select></div>
+   <div><label>Jumlah batch / kali masak</label><input name="batchCount" type="number" min="0.001" step="0.001" value="1" required></div>
+   <div><label>Hasil jadi baik (porsi aktual)</label><input name="goodQty" type="number" min="0" step="0.001" placeholder="Contoh: 38" required></div>
+   <div><label>Gagal / terbuang (porsi, opsional)</label><input name="wasteQty" type="number" min="0" step="0.001" value="0"></div>
+   <div><label>Catatan / nomor batch</label><input name="notes" placeholder="Batch pagi / PO-001"></div>
+   <div class="form-actions"><button class="btn" type="button" id="previewProduction">Hitung kebutuhan bahan</button><button class="btn primary" type="submit">Simpan hasil produksi & kurangi stok</button></div>
+  </form>
+ </div>
+ <div class="panel" style="margin-top:12px">
+  <h2>Kebutuhan bahan untuk rencana ini</h2>
+  <div class="muted" id="productionPreviewHint">Pilih menu dan jumlah batch, lalu tekan Hitung kebutuhan bahan.</div>
+  <div class="tablewrap" id="productionPreview"></div>
+ </div>
+ <div class="panel" style="margin-top:12px">
+  <h2>Stok produk jadi</h2>
+  <div class="tablewrap" id="finishedStockTable"></div>
+ </div>
+ <div class="panel" style="margin-top:12px">
+  <h2>Riwayat produksi</h2>
+  <div class="tablewrap" id="productionTable"></div>
+ </div>
+</section>
+<section id="pembelian" class="section"><div class="panel"><h2>Catat pembelian bahan</h2><form id="buyForm"><div><label>Tanggal</label><input name="date" type="date" required></div><div><label>Bahan</label><select name="ingredient" id="buyIngredient"></select></div><div><label>Qty masuk</label><input name="qty" type="number" step=".001" min=".001" required></div><div><label>Total pembelian (Rp)</label><input name="total" type="number" min="0" required></div><div><label>Supplier</label><input name="supplier"></div><div><label>Status pembayaran</label><select name="payment"><option>Lunas</option><option>Tempo</option></select></div><div class="form-actions"><button class="btn primary">Simpan pembelian</button></div></form></div><div class="panel" style="margin-top:12px"><h2>Riwayat pembelian</h2><div class="tablewrap" id="buyTable"></div></div></section>
+<section id="struk" class="section">
+<div class="panel"><div class="eyebrow">Belanja lebih praktis</div><h2>Scan struk belanja 🧾</h2><p class="muted">Foto struk atau pilih gambar dari galeri. OCR akan mencoba membaca nama barang dan nominal; periksa dan koreksi hasilnya sebelum disimpan.</p>
+<div class="grid"><div><label>File struk (PDF / JPG / PNG / WEBP)</label><input id="receiptFile" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,image/*" capture="environment"><div class="muted">Bisa pilih PDF hasil scan maupun foto JPG/PNG. PDF multi-halaman akan diproses per halaman.</div></div><div><label>Tanggal belanja</label><input id="receiptDate" type="date"><label>Nama toko / supplier</label><input id="receiptSupplier" placeholder="Contoh: Pasar / Toko Berkah"><label>Status pembayaran</label><select id="receiptPayment"><option>Lunas</option><option>Tempo</option></select></div></div>
+<div id="receiptPreviewWrap" style="display:none;margin:10px 0"><img id="receiptPreview" alt="Pratinjau struk" style="max-width:100%;max-height:280px;border-radius:14px;border:1px solid var(--line)"><div id="receiptFileInfo" class="muted" style="margin-top:6px"></div></div>
+<div class="form-actions"><button class="btn primary" type="button" id="runOCR">Baca struk dengan OCR</button><button class="btn" type="button" id="addReceiptRow">+ Tambah baris manual</button></div><div id="ocrStatus" class="alert" style="display:none;margin-top:12px"></div>
+</div>
+<div class="panel" style="margin-top:12px"><div class="toolbar"><div><h2>Periksa hasil pembacaan</h2><div class="muted">Semua kolom dapat diedit. Qty dan satuan wajib disesuaikan jika OCR tidak membacanya dengan benar.</div></div><button class="btn primary" type="button" id="saveReceipt">Simpan ke bahan baku & pembelian</button></div><div class="tablewrap" id="receiptRows"><div class="empty-note">Belum ada hasil scan. Upload foto struk lalu tekan “Baca struk dengan OCR”, atau tambahkan baris manual.</div></div>
+<div id="receiptTotals" class="receipt-totals" style="display:none;margin-top:14px">
+ <div class="grid">
+  <div><label>Subtotal item (Rp)</label><input id="receiptSubtotal" type="number" min="0" readonly></div>
+  <div><label>Voucher / diskon (Rp)</label><input id="receiptDiscount" type="number" min="0" step="1" value="0"></div>
+  <div><label>Pajak / biaya tambahan (Rp)</label><input id="receiptTax" type="number" min="0" step="1" value="0"></div>
+  <div><label>Total akhir struk (Rp)</label><input id="receiptGrandTotal" type="number" min="0" step="1"></div>
+ </div>
+ <div class="alert good" id="receiptTotalNote">Total dihitung dalam Rupiah (IDR).</div>
+</div>
+<div class="muted" style="margin-top:9px">Catatan: OCR bisa keliru membaca angka, nama barang, diskon, atau total. Sistem tidak menyimpan otomatis sebelum kamu menekan tombol simpan. Voucher akan dialokasikan proporsional ke baris item untuk menghitung biaya pembelian bersih.</div></div>
+<div class="panel" style="margin-top:12px"><h2>Teks hasil OCR</h2><textarea id="ocrRaw" rows="5" placeholder="Teks hasil pemindaian akan muncul di sini. Kamu juga bisa menempel teks struk secara manual untuk mencoba pembacaan."></textarea><button class="btn" type="button" id="parseRaw">Buat baris dari teks</button></div>
+</section>
+<section id="penjualan" class="section"><div class="panel"><h2>Catat penjualan</h2><form id="saleForm"><div><label>Tanggal</label><input name="date" type="date" required></div><div><label>No. pesanan</label><input name="order" placeholder="ORD-001"></div><div><label>Channel</label><select name="channel"><option>WhatsApp</option><option>Instagram</option><option>Offline</option><option>Lainnya</option></select></div><div><label>Menu</label><select name="menu" id="saleMenu"></select></div><div><label>Qty</label><input name="qty" type="number" min="1" value="1" required></div><div><label>Total dibayar/ditagihkan (Rp)</label><input name="total" type="number" min="0" required></div><div><label>Status pembayaran</label><select name="status"><option>Lunas</option><option>DP</option><option>Belum dibayar</option></select></div><div class="form-actions"><button class="btn primary">Simpan penjualan</button></div></form></div><div class="panel" style="margin-top:12px"><h2>Riwayat penjualan</h2><div class="tablewrap" id="saleTable"></div></div></section>
+<section id="biaya" class="section"><div class="panel"><h2>Catat pengeluaran</h2><form id="expenseForm"><div><label>Tanggal</label><input name="date" type="date" required></div><div><label>Kategori</label><select name="category"><option>Operasional</option><option>Gaji</option><option>Sewa</option><option>Listrik/Gas/Air</option><option>Transportasi</option><option>Marketing</option><option>Lainnya</option></select></div><div><label>Deskripsi</label><input name="desc" required></div><div><label>Jumlah (Rp)</label><input name="amount" type="number" min="0" required></div><div class="form-actions"><button class="btn primary">Simpan pengeluaran</button></div></form></div><div class="panel" style="margin-top:12px"><h2>Riwayat pengeluaran</h2><div class="tablewrap" id="expenseTable"></div></div></section>
+<section id="laporan" class="section"><div class="panel"><h2>Laporan keuangan</h2><div id="report"></div><p class="muted">Laba bersih operasional = laba kotor penjualan − pengeluaran tercatat. Pembelian stok tidak otomatis dianggap beban laba rugi; HPP penjualan berasal dari snapshot biaya resep saat transaksi.</p></div></section>
+<section id="backup" class="section"><div class="grid"><div class="panel"><h2>Backup data</h2><p>Unduh seluruh data sebagai JSON untuk cadangan atau pindah perangkat.</p><button class="btn primary" id="export">Unduh backup JSON</button></div><div class="panel"><h2>Pulihkan data</h2><p>Pilih file backup JSON yang sebelumnya diunduh.</p><input type="file" id="importFile" accept=".json"><button class="btn primary" id="import">Pulihkan backup</button></div><div class="panel"><h2>Catatan integrasi</h2><p>WhatsApp alert belum aktif pada file lokal ini. Untuk mengaktifkannya dibutuhkan WhatsApp Business Platform/provider resmi, nomor bisnis, token, dan endpoint backend yang aman. Jangan masukkan token API ke file HTML.</p></div></div></section>
+</div>
+<div class="modal-backdrop" id="editBackdrop" role="dialog" aria-modal="true" aria-labelledby="editTitle"><div class="modal"><div class="modal-head"><h2 id="editTitle">Edit data</h2><button class="btn small" type="button" onclick="closeEdit()">Tutup ✕</button></div><div id="editFields" class="modal-fields"></div><div class="modal-actions"><button class="btn" type="button" onclick="closeEdit()">Batal</button><button class="btn primary" type="button" onclick="saveEdit()">Simpan perubahan</button></div></div></div>
+<script>
+const KEY='hobiMasakinV1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"ingredients":[],"menus":[],"recipes":[],"purchases":[],"sales":[],"expenses":[],"productions":[]}');
+db.productions=db.productions||[];db.receipts=db.receipts||[];
+const rupiah=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
+const today=()=>new Date().toISOString().slice(0,10);
+document.getElementById('today').textContent=new Date().toLocaleDateString('id-ID',{dateStyle:'full'});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function unitFactor(unit){
+ const u=String(unit||'').trim().toLowerCase();
+ if(['kg','kilogram','kilo'].includes(u))return 1000;
+ if(['g','gr','gram','grams'].includes(u))return 1;
+ if(['l','lt','liter','litre'].includes(u))return 1000;
+ if(['ml','mililiter','milliliter'].includes(u))return 1;
+ if(['pcs','pc','piece','buah','butir','unit'].includes(u))return 1;
+ return null;
+}
+function qtyInIngredientUnit(qty,fromUnit,toUnit){
+ const f=unitFactor(fromUnit),t=unitFactor(toUnit);
+ if(f===null||t===null)return String(fromUnit||'').toLowerCase()===String(toUnit||'').toLowerCase()?Number(qty):null;
+ const dimension=(u)=>['kg','kilogram','kilo','g','gr','gram','grams'].includes(String(u||'').toLowerCase())?'mass':
+   ['l','lt','liter','litre','ml','mililiter','milliliter'].includes(String(u||'').toLowerCase())?'volume':'count';
+ if(dimension(fromUnit)!==dimension(toUnit))return null;
+ return Number(qty)*f/t;
+}
+function recipeQtyPerPortion(r){
+ const ing=db.ingredients.find(i=>i.code===r.ingredient);if(!ing)return 0;
+ const q=qtyInIngredientUnit(Number(r.qty)||0,r.unit||ing.unit,ing.unit);
+ return q===null?0:q/(Number(r.batchYield)||1);
+}
+function menuCost(id){return actualMenuCostPerPortion(id)}
+function ingredientUsedBySales(code){
+ return db.sales.reduce((sum,s)=>sum+(Number(s.qty)||0)*db.recipes.filter(r=>r.menu===s.menu&&r.ingredient===code).reduce((z,r)=>z+recipeQtyPerPortion(r),0),0);
+}
+function recipeQtyPerBatch(r){
+ const ing=db.ingredients.find(i=>i.code===r.ingredient);if(!ing)return 0;
+ const q=qtyInIngredientUnit(Number(r.qty)||0,r.unit||ing.unit,ing.unit);
+ return q===null?0:q;
+}
+function recipeBatchCost(menuCode){
+ return db.recipes.filter(r=>r.menu===menuCode).reduce((sum,r)=>{
+  const ing=db.ingredients.find(i=>i.code===r.ingredient);
+  return sum+recipeQtyPerBatch(r)*(Number(ing?.price)||0);
+ },0);
+}
+function actualMenuCostPerPortion(menuCode){
+ const runs=db.productions.filter(p=>p.menu===menuCode&&Number(p.goodQty)>0);
+ if(runs.length){
+  const p=runs[runs.length-1], batches=Number(p.batchCount)||Number(p.targetQty)||1;
+  return recipeBatchCost(menuCode)*batches/Number(p.goodQty);
+ }
+ const expected=Number(db.recipes.find(r=>r.menu===menuCode)?.batchYield)||0;
+ return expected>0?recipeBatchCost(menuCode)/expected:0;
+}
+function productionConsumedIngredient(code){
+ return db.productions.reduce((sum,p)=>{
+  const batches=Number(p.batchCount)||Number(p.targetQty)||1;
+  return sum+db.recipes.filter(r=>r.menu===p.menu&&r.ingredient===code).reduce((z,r)=>z+recipeQtyPerBatch(r)*batches,0);
+ },0);
+}
+function rawIngredientStock(ing){
+ return (Number(ing.stock)||0)+db.purchases.filter(p=>p.ingredient===ing.code).reduce((a,p)=>a+(Number(p.qty)||0),0)-productionConsumedIngredient(ing.code);
+}
+function finishedStock(menuCode){
+ const produced=db.productions.filter(p=>p.menu===menuCode).reduce((a,p)=>a+(Number(p.goodQty)||0),0);
+ const sold=db.sales.filter(s=>s.menu===menuCode).reduce((a,s)=>a+(Number(s.qty)||0),0);
+ return produced-sold;
+}
+function productionNeeds(menuCode,batchCount){
+ return db.recipes.filter(r=>r.menu===menuCode).map(r=>{
+  const ing=db.ingredients.find(i=>i.code===r.ingredient);
+  const qty=recipeQtyPerBatch(r)*(Number(batchCount)||0);
+  return {ingredient:r.ingredient,name:ing?.name||r.ingredient,qty,unit:ing?.unit||r.unit||'',stock:ing?rawIngredientStock(ing):0,shortage:ing?Math.max(0,qty-rawIngredientStock(ing)):qty};
+ });
+}
+function renderProductionPreview(){
+ const menu=el('productionForm').elements.menu.value,qty=Number(el('productionForm').elements.batchCount.value)||0;
+ if(!menu||!qty){el('productionPreview').innerHTML='';el('productionPreviewHint').textContent='Pilih menu dan jumlah batch terlebih dahulu.';return}
+ const needs=productionNeeds(menu,qty);
+ el('productionPreview').innerHTML=table(['Bahan','Kebutuhan','Stok tersedia','Kekurangan'],needs.map(n=>[n.name,n.qty.toFixed(3)+' '+n.unit,n.stock.toFixed(3)+' '+n.unit,n.shortage>0?'<b style="color:#b65b55">'+n.shortage.toFixed(3)+' '+n.unit+'</b>':'<span style="color:#287a4b">Cukup</span>']));
+ const shortage=needs.filter(n=>n.shortage>0);
+ el('productionPreviewHint').textContent=shortage.length?`${shortage.length} bahan belum mencukupi. Kamu tetap bisa menyimpan catatan produksi, tetapi stok akan menjadi negatif jika hasil produksi disimpan.`:'Semua bahan mencukupi untuk target produksi.';
+}
+function renderProduction(){
+ const menus=db.menus;
+ el('productionMenu').innerHTML=opts(menus,'code','name');
+ el('productionTable').innerHTML=table(['Tanggal','Menu','Jumlah batch','Hasil aktual','Gagal/terbuang','HPP batch','HPP/porsi aktual','Catatan','Aksi'],db.productions.map((p,n)=>[
+  p.date,menus.find(m=>m.code===p.menu)?.name||p.menu,(Number(p.batchCount)||Number(p.targetQty)||1),p.goodQty,p.wasteQty,rupiah(recipeBatchCost(p.menu)*(Number(p.batchCount)||1)),rupiah((recipeBatchCost(p.menu)*(Number(p.batchCount)||1))/(Number(p.goodQty)||1)),p.notes||'-',
+  `<button class="btn small edit" onclick="editRecord('productions',${n})">Edit</button> <button class="btn small danger" onclick="removeAt('productions',${n})">Hapus</button>`
+ ]));
+ el('finishedStockTable').innerHTML=table(['Menu','Total diproduksi','Total terjual','Stok produk jadi'],menus.map(m=>{
+  const made=db.productions.filter(p=>p.menu===m.code).reduce((a,p)=>a+(Number(p.goodQty)||0),0);
+  const sold=db.sales.filter(s=>s.menu===m.code).reduce((a,s)=>a+(Number(s.qty)||0),0);
+  const stock=made-sold;
+  return [m.name,made,sold,stock<0?`<b style="color:#b65b55">${stock} (stok minus)</b>`:stock];
+ }));
+}
+
+function el(id){return document.getElementById(id)}
+function table(headers,rows){return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+headers.length+'" class="muted">Belum ada data</td></tr>')+'</tbody></table>'}
+function opts(items,key,label){return items.map(x=>`<option value="${x[key]}">${x[label]}</option>`).join('')}
+function renderPurchaseHistory(){
+ const host=el('buyTable');
+ if(!db.purchases.length){host.innerHTML='<div class="empty-note">Belum ada pembelian. Catat pembelian manual atau gunakan Scan Struk.</div>';return}
+ const groups={};
+ db.purchases.forEach((p,index)=>{
+  const date=p.date||'Tanggal tidak diisi';
+  if(!groups[date])groups[date]=[];
+  groups[date].push({...p,_index:index});
+ });
+ const dates=Object.keys(groups).sort((a,b)=>b.localeCompare(a));
+ host.innerHTML=dates.map(date=>{
+  const rows=groups[date],total=rows.reduce((sum,p)=>sum+(Number(p.total)||0),0);
+  const paid=rows.filter(p=>String(p.payment||'Lunas').toLowerCase()==='lunas').reduce((s,p)=>s+(Number(p.total)||0),0);
+  const tempo=total-paid;
+  const suppliers=[...new Set(rows.map(p=>p.supplier).filter(Boolean))];
+  const detail=table(['Bahan','Qty masuk','Total pembelian','Harga/unit','Supplier','Pembayaran','Aksi'],rows.map(p=>{
+   const ing=db.ingredients.find(i=>i.code===p.ingredient);
+   return [ing?.name||p.ingredient,`${Number(p.qty)||0} ${ing?.unit||p.unit||''}`,rupiah(p.total),rupiah((Number(p.total)||0)/(Number(p.qty)||1)),p.supplier||'-',p.payment||'Lunas',`<button class="btn small edit" onclick="editRecord('purchases',${p._index})">Edit</button> <button class="btn small danger" onclick="removeAt('purchases',${p._index})">Hapus</button>`];
+  }));
+  return `<section class="purchase-day" style="border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;background:var(--panel)">
+   <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+    <div><div class="eyebrow">Tanggal pembelian</div><h3 style="margin:3px 0">${date}</h3><div class="muted">${rows.length} item${rows.length===1?'':' pembelian'} · ${suppliers.length?suppliers.join(', '):'Supplier tidak dicatat'}</div></div>
+    <div style="text-align:right"><div class="muted">Total belanja hari ini</div><div class="metric">${rupiah(total)}</div><div class="muted">Lunas ${rupiah(paid)} · Tempo ${rupiah(tempo)}</div></div>
+   </div>
+   <div style="margin-top:12px">${detail}</div>
+  </section>`;
+ }).join('');
+}
+function render(){
+ const revenue=db.sales.reduce((a,x)=>a+x.total,0), cogs=db.sales.reduce((a,x)=>a+x.cogs,0), expenses=db.expenses.reduce((a,x)=>a+x.amount,0);
+ const gross=revenue-cogs, net=gross-expenses;
+ el('metrics').innerHTML=[['Omzet',rupiah(revenue)],['HPP terjual',rupiah(cogs)],['Laba kotor',rupiah(gross)],['Laba bersih operasional',rupiah(net)],['Menu terdaftar',db.menus.length],['Bahan baku',db.ingredients.length]].map(x=>`<div class="card"><div class="muted">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');
+ let alerts=[];
+ db.ingredients.forEach(i=>{let stock=rawIngredientStock(i);if(stock<=i.min)alerts.push(`<div class="alert bad"><b>Stok menipis: ${i.name}</b><br>Sisa estimasi ${stock.toFixed(2)} ${i.unit}; minimum ${i.min} ${i.unit}</div>`);if(i.previous>0&&i.price>i.previous*1.05)alerts.push(`<div class="alert"><b>Harga naik: ${i.name}</b><br>${rupiah(i.previous)} → ${rupiah(i.price)} (${((i.price/i.previous-1)*100).toFixed(1)}%)</div>`)});
+ el('alerts').innerHTML=alerts.join('')||'<div class="alert good">Belum ada peringatan. Tambahkan data bahan dan transaksi untuk mulai memantau.</div>';
+ el('summary').innerHTML=`<p>Jumlah transaksi penjualan: <b>${db.sales.length}</b></p><p>Jumlah pembelian: <b>${db.purchases.length}</b></p><p>Jumlah pengeluaran: <b>${db.expenses.length}</b></p><p>Batch produksi: <b>${db.productions.length}</b></p><p>Resep terdaftar: <b>${[...new Set(db.recipes.map(r=>r.menu))].length}</b> menu / ${db.recipes.length} komponen</p><p class="muted">Stok bahan dihitung dari stok awal + pembelian − bahan yang dipakai untuk batch produksi. HPP/porsi dihitung dari biaya batch dibagi hasil porsi aktual.</p>`;
+ el('bahanTable').innerHTML=table(['Kode','Bahan','Satuan','Harga/satuan','Stok estimasi','Minimum','Status',''],db.ingredients.map(i=>{let stock=rawIngredientStock(i);return [i.code,i.name,i.unit,rupiah(i.price),stock.toFixed(2),i.min,stock<=i.min?'<b style="color:#b65b55">RESTOCK</b>':'AMAN',`<button class="btn small edit" onclick="editRecord('ingredients',${db.ingredients.indexOf(i)})">Edit</button> <button class="btn small danger" onclick="del('ingredients','${i.code}')">Hapus</button>`]}));
+ el('menuTable').innerHTML=table(['Kode','Menu','Harga jual','HPP/porsi aktual','Laba kotor','Margin','Aksi'],db.menus.map((m,n)=>{let c=menuCost(m.code),g=m.price-c;return [m.code,m.name,rupiah(m.price),rupiah(c),rupiah(g),(m.price?g/m.price*100:0).toFixed(1)+'%',`<button class="btn small edit" onclick="editRecord('menus',${n})">Edit</button> <button class="btn small danger" onclick="del('menus','${m.code}')">Hapus</button>`]}));
+ const recipeGroups=[...new Set(db.recipes.map(r=>r.menu))];
+ el('recipeTable').innerHTML=table(['Menu','Perkiraan hasil','Daftar bahan per 1 batch','HPP per batch','Aksi'],recipeGroups.map((menuCode,idx)=>{
+  const rs=db.recipes.filter(r=>r.menu===menuCode),m=db.menus.find(x=>x.code===menuCode),yieldQty=Number(rs[0]?.batchYield)||0;
+  const lines=rs.map(r=>{const ing=db.ingredients.find(i=>i.code===r.ingredient);return `${ing?.name||r.ingredient}: ${r.qty} ${r.unit||ing?.unit||''}`}).join('<br>');
+  const cost=menuCost(menuCode);
+  return [m?.name||menuCode,(yieldQty>0?yieldQty+' porsi (perkiraan)':'hasil aktual dicatat saat produksi'),lines,rupiah(recipeBatchCost(menuCode)),`<button class="btn small edit" onclick="editRecipeGroup('${menuCode}')">Edit resep</button> <button class="btn small danger" onclick="deleteRecipeGroup('${menuCode}')">Hapus resep</button>`]
+ }));
+ renderPurchaseHistory();
+ el('saleTable').innerHTML=table(['Tanggal','Pesanan','Channel','Menu','Qty','Omzet','HPP','Laba kotor','Status','Aksi'],db.sales.map((s,n)=>[s.date,s.order,s.channel,db.menus.find(m=>m.code===s.menu)?.name||s.menu,s.qty,rupiah(s.total),rupiah(s.cogs),rupiah(s.total-s.cogs),s.status,`<button class="btn small edit" onclick="editRecord('sales',${n})">Edit</button> <button class="btn small danger" onclick="removeAt('sales',${n})">Hapus</button>`]));
+ el('expenseTable').innerHTML=table(['Tanggal','Kategori','Deskripsi','Jumlah','Aksi'],db.expenses.map((x,n)=>[x.date,x.category,x.desc,rupiah(x.amount),`<button class="btn small edit" onclick="editRecord('expenses',${n})">Edit</button> <button class="btn small danger" onclick="removeAt('expenses',${n})">Hapus</button>`]));
+ renderProduction();
+ el('report').innerHTML=table(['Komponen','Nilai'],[['Omzet',rupiah(revenue)],['HPP penjualan',rupiah(cogs)],['Laba kotor',rupiah(gross)],['Pengeluaran operasional',rupiah(expenses)],['Laba bersih operasional',rupiah(net)]]);
+ ['recipeMenu','saleMenu'].forEach(id=>el(id).innerHTML=opts(db.menus,'code','name'));['recipeIngredient','buyIngredient'].forEach(id=>el(id).innerHTML=opts(db.ingredients,'code','name'));
+}
+function del(arr,id){if(confirm('Hapus data ini?')){db[arr]=db[arr].filter(x=>x.code!==id);save()}}
+function removeAt(arr,index){if(confirm('Hapus catatan ini?')){db[arr].splice(index,1);save()}}
+let editing=null;
+const editLabels={code:'Kode',name:'Nama',category:'Kategori',unit:'Satuan dasar',stock:'Stok awal',min:'Stok minimum',price:'Harga per satuan (Rp)',previous:'Harga sebelumnya (Rp)',supplier:'Supplier',menu:'Menu',ingredient:'Bahan',qty:'Jumlah / Qty',date:'Tanggal',order:'Nomor pesanan',channel:'Channel',total:'Total (Rp)',status:'Status pembayaran',payment:'Pembayaran',desc:'Deskripsi',amount:'Jumlah (Rp)',cogs:'HPP transaksi (Rp)',targetQty:'Target produksi',goodQty:'Hasil baik',wasteQty:'Gagal/terbuang',notes:'Catatan produksi'};
+function editRecord(collection,index){editing={collection,index};const row=db[collection][index];el('editTitle').textContent='Edit '+({ingredients:'bahan baku',menus:'menu',recipes:'komponen resep',purchases:'pembelian',sales:'penjualan',expenses:'pengeluaran',productions:'produksi'}[collection]||'data');el('editFields').innerHTML=Object.entries(row).map(([key,val])=>{let type=typeof val==='number'?'number':key==='date'?'date':'text';let step=type==='number'?' step="0.001"':'';return `<div><label>${editLabels[key]||key}</label><input data-key="${key}" type="${type}" value="${String(val??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}"${step}></div>`}).join('');el('editBackdrop').classList.add('open')}
+function closeEdit(){el('editBackdrop').classList.remove('open');editing=null}
+function saveEdit(){if(!editing)return;const row=db[editing.collection][editing.index];el('editFields').querySelectorAll('input').forEach(inp=>{const old=row[inp.dataset.key];row[inp.dataset.key]=typeof old==='number'?Number(inp.value):inp.value});save();closeEdit()}
+// Receipt scanning: image OCR and PDF text/OCR run in the browser (internet required to load libraries on first use).
+let receiptItems=[];
+const receiptFile=el('receiptFile');
+function receiptStatus(msg,kind='alert'){const box=el('ocrStatus');box.style.display='block';box.className=kind;box.textContent=msg}
+function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function parseMoney(v){let x=String(v||'').replace(/[^0-9,.-]/g,'').replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(',','.');return Number(x)||0}
+let receiptMeta={discount:0,tax:0,grandTotal:null,subtotal:0,explicitGrandTotal:false};
+function parseReceiptText(text){
+ const found=[];let discount=0,tax=0,grandTotal=null,subtotalFromText=null;
+ const moneyFrom=(s)=>{let z=String(s||'').replace(/[^\d.,]/g,'');if(!z)return 0;
+   // Indonesian receipts commonly use dot/comma as thousands separators.
+   if(/[,\.]\d{2}$/.test(z) && (z.match(/[,.]/g)||[]).length===1) return Math.round(parseFloat(z.replace(',','.')));
+   return Number(z.replace(/[,.]/g,''))||0};
+ const lines=String(text).split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+ for(const line of lines){
+   const voucher=line.match(/\b(?:voucher|diskon|discount|potongan)\b\s*[:\-]?\s*\(?\s*(?:rp\s*)?([\d.,]+)\s*\)?/i);
+   if(voucher){discount+=moneyFrom(voucher[1]);continue}
+   const totalMatch=line.match(/^(?:grand\s*total|total\s*akhir|total\s*belanja|total|amount\s*due)\s*[:\-]?\s*(?:rp\s*)?([\d.,]+)/i);
+   if(totalMatch){grandTotal=moneyFrom(totalMatch[1]);continue}
+   const subMatch=line.match(/^(?:subtotal|sub\s*total)\s*[:\-]?\s*(?:rp\s*)?([\d.,]+)/i);
+   if(subMatch){subtotalFromText=moneyFrom(subMatch[1]);continue}
+   const taxMatch=line.match(/^(?:ppn|pajak|tax|service|biaya\s*tambahan)\s*[:\-]?\s*(?:rp\s*)?([\d.,]+)/i);
+   if(taxMatch){tax+=moneyFrom(taxMatch[1]);continue}
+   // Ignore non-item payment and footer lines.
+   if(/^(tunai|cash|kembali|change|debit|kredit|terima kasih|thank|tanggal|jam|kasir|no\.?\s*struk|member|qris|payment|halaman)\b/i.test(line))continue;
+   // Standard item layout: DESCRIPTION QTY UNIT_PRICE LINE_TOTAL.
+   // The final three numeric columns are used, allowing numbers in product names/sizes.
+   const m=line.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)\s+([\d.,]+)\s+([\d.,]+)\s*$/);
+   if(m){
+     const name=m[1].replace(/^[\d.)#\-:]+\s*/,'').trim();
+     const qty=Number(m[2].replace(',','.'));
+     const unitPrice=moneyFrom(m[3]),lineTotal=moneyFrom(m[4]);
+     if(name.length>1&&qty>0&&lineTotal>0){
+       let unit='pcs';
+       const um=name.match(/\b(kg|gr|gram|g|ltr|liter|lt|ml|pcs|pc|pack|pak|bks|bungkus|dus|ikat)\s*$/i);
+       if(um){unit=um[1].toLowerCase();if(unit==='gram')unit='gr';if(unit==='liter'||unit==='lt')unit='l';if(unit==='pc')unit='pcs';}
+       found.push({name,qty,unit,total:lineTotal,unitPrice,confidence:'Periksa'});
+       continue;
+     }
+   }
+   // Fallback for simpler receipts: item description followed by one amount.
+   const simple=line.match(/^(.*?)\s+(?:rp\s*)?([\d.,]+)$/i);
+   if(simple&&!/^(voucher|diskon|discount|subtotal|total|ppn|pajak)/i.test(simple[1])){
+     const name=simple[1].trim(),amount=moneyFrom(simple[2]);
+     if(name.length>1&&amount>=100)found.push({name,qty:1,unit:'pcs',total:amount,unitPrice:amount,confidence:'Periksa qty'});
+   }
+ }
+ const subtotal=found.reduce((a,x)=>a+x.total,0);
+ receiptMeta={discount,tax,grandTotal,subtotal:subtotalFromText||subtotal,explicitGrandTotal:grandTotal!==null};
+ if(grandTotal===null)receiptMeta.grandTotal=Math.max(0,receiptMeta.subtotal-discount+tax);
+ return found;
+}
+function renderReceiptRows(){
+ if(!receiptItems.length){el('receiptRows').innerHTML='<div class="empty-note">Belum ada item terdeteksi. Tambahkan baris manual atau coba foto yang lebih jelas.</div>';el('receiptTotals').style.display='none';return}
+ el('receiptRows').innerHTML='<table><thead><tr><th>Nama bahan</th><th>Qty</th><th>Satuan</th><th>Total baris (Rp)</th><th>Harga/unit</th><th>Aksi</th></tr></thead><tbody>'+receiptItems.map((x,i)=>`<tr><td><input data-ri="${i}" data-field="name" value="${escapeHTML(x.name)}"></td><td><input data-ri="${i}" data-field="qty" type="number" min="0.001" step="0.001" value="${x.qty}"></td><td><input data-ri="${i}" data-field="unit" value="${escapeHTML(x.unit)}" placeholder="kg / gram / pcs"></td><td><input data-ri="${i}" data-field="total" type="number" min="0" step="1" value="${x.total}"></td><td>${rupiah(x.qty>0?x.total/x.qty:0)}</td><td><button class="btn small danger" type="button" onclick="removeReceiptRow(${i})">Hapus</button></td></tr>`).join('')+'</tbody></table>';
+ el('receiptRows').querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{let i=+inp.dataset.ri,k=inp.dataset.field;receiptItems[i][k]=k==='qty'||k==='total'?Number(inp.value):inp.value;let priceCell=inp.closest('tr').children[4];priceCell.textContent=rupiah(receiptItems[i].qty>0?receiptItems[i].total/receiptItems[i].qty:0);updateReceiptTotals()}));
+ el('receiptTotals').style.display='block';
+ el('receiptDiscount').value=receiptMeta.discount||0;el('receiptTax').value=receiptMeta.tax||0;
+ updateReceiptTotals();
+}
+function updateReceiptTotals(){
+ const subtotal=receiptItems.reduce((a,x)=>a+(Number(x.total)||0),0);
+ receiptMeta.subtotal=subtotal;
+ el('receiptSubtotal').value=subtotal;
+ const discount=Math.max(0,Number(el('receiptDiscount').value)||0),tax=Math.max(0,Number(el('receiptTax').value)||0);
+ let grand=Number(el('receiptGrandTotal').dataset.manual==='1'?el('receiptGrandTotal').value:subtotal-discount+tax);
+ if(el('receiptGrandTotal').dataset.manual!=='1')el('receiptGrandTotal').value=Math.max(0,grand);
+ receiptMeta.discount=discount;receiptMeta.tax=tax;receiptMeta.grandTotal=grand;
+ const expected=subtotal-discount+tax;
+ el('receiptTotalNote').textContent=`Subtotal ${rupiah(subtotal)} − diskon ${rupiah(discount)} + pajak/biaya ${rupiah(tax)} = ${rupiah(expected)}. Total akhir struk: ${rupiah(grand)}${Math.abs(expected-grand)>1?' (berbeda; periksa angka total akhir)':''}.`;
+}
+
+function removeReceiptRow(i){receiptItems.splice(i,1);renderReceiptRows()}
+window.removeReceiptRow=removeReceiptRow;
+let receiptObjectUrl=null;
+receiptFile?.addEventListener('change',()=>{const f=receiptFile.files[0];if(!f)return;if(receiptObjectUrl)URL.revokeObjectURL(receiptObjectUrl);receiptObjectUrl=URL.createObjectURL(f);el('receiptPreviewWrap').style.display='block';el('receiptFileInfo').textContent=`File dipilih: ${f.name} · ${(f.size/1024/1024).toFixed(2)} MB`;if(f.type.startsWith('image/')){el('receiptPreview').style.display='block';el('receiptPreview').src=receiptObjectUrl}else{el('receiptPreview').style.display='none';el('receiptPreview').removeAttribute('src')}receiptStatus('File siap diproses. Untuk PDF, sistem akan membaca teks PDF atau menjalankan OCR pada halaman hasil scan.')});
+el('receiptDate').value=today();
+el('addReceiptRow').onclick=()=>{receiptItems.push({name:'',qty:1,unit:'pcs',total:0});renderReceiptRows()};
+el('receiptDiscount').addEventListener('input',()=>{el('receiptGrandTotal').dataset.manual='';updateReceiptTotals()});
+el('receiptTax').addEventListener('input',()=>{el('receiptGrandTotal').dataset.manual='';updateReceiptTotals()});
+el('receiptGrandTotal').addEventListener('input',()=>{el('receiptGrandTotal').dataset.manual='1';updateReceiptTotals()});
+
+async function loadScriptOnce(test,src,label){if(test())return;await new Promise((resolve,reject)=>{const existing=[...document.scripts].find(x=>x.src===src);if(existing){existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',()=>reject(new Error('Gagal memuat '+label)),{once:true});return}const sc=document.createElement('script');sc.src=src;sc.onload=resolve;sc.onerror=()=>reject(new Error('Tidak bisa memuat '+label+'. Periksa koneksi internet.'));document.head.appendChild(sc)})}
+async function ensureTesseract(){await loadScriptOnce(()=>!!window.Tesseract,'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','mesin OCR')}
+async function ensurePdfJs(){await loadScriptOnce(()=>!!window.pdfjsLib,'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pembaca PDF');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+async function readPdfReceipt(file){await ensurePdfJs();const bytes=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:bytes}).promise;let combined=[];for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){receiptStatus(`Membaca PDF halaman ${pageNo} dari ${pdf.numPages}...`);const page=await pdf.getPage(pageNo);const textContent=await page.getTextContent();const pageText=textContent.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('').trim();if(pageText.length>35){combined.push(`\n--- HALAMAN ${pageNo} ---\n${pageText}`);continue}await ensureTesseract();const viewport=page.getViewport({scale:2});const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const ctx=canvas.getContext('2d');await page.render({canvasContext:ctx,viewport}).promise;const result=await Tesseract.recognize(canvas,'ind+eng',{logger:m=>{if(m.status==='recognizing text')receiptStatus(`OCR PDF halaman ${pageNo}/${pdf.numPages}: ${Math.round((m.progress||0)*100)}%`)}});combined.push(`\n--- HALAMAN ${pageNo} ---\n${result.data.text||''}`);canvas.width=canvas.height=1}return combined.join('\n')}
+el('runOCR').onclick=async()=>{const file=receiptFile.files[0];if(!file){receiptStatus('Pilih file PDF atau foto struk terlebih dahulu.','alert bad');return}try{let text='';if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){text=await readPdfReceipt(file)}else{await ensureTesseract();const result=await Tesseract.recognize(file,'ind+eng',{logger:m=>{if(m.status==='recognizing text')receiptStatus('Sedang membaca gambar struk: '+Math.round((m.progress||0)*100)+'%')}});text=result.data.text||''}el('ocrRaw').value=text;receiptItems=parseReceiptText(text);el('receiptGrandTotal').dataset.manual='';renderReceiptRows();receiptStatus(`Selesai membaca ${file.name}. ${receiptItems.length} baris terdeteksi. Subtotal terbaca: ${rupiah(receiptMeta.subtotal)}; voucher/diskon: ${rupiah(receiptMeta.discount)}; estimasi total: ${rupiah(receiptMeta.grandTotal)}. Periksa angka sebelum disimpan.`, 'alert good')}catch(err){receiptStatus('Pemindaian gagal: '+err.message+'. Pastikan PDF tidak rusak/terkunci dan koneksi internet tersedia. Kamu masih bisa menempel teks struk atau mengisi baris manual.','alert bad')}};
+el('parseRaw').onclick=()=>{receiptItems=parseReceiptText(el('ocrRaw').value);el('receiptGrandTotal').dataset.manual='';renderReceiptRows();receiptStatus(`${receiptItems.length} baris terdeteksi dari teks. Subtotal ${rupiah(receiptMeta.subtotal)}; voucher ${rupiah(receiptMeta.discount)}; estimasi total ${rupiah(receiptMeta.grandTotal)}. Periksa hasilnya.`,receiptItems.length?'alert good':'alert bad')};
+el('saveReceipt').onclick=()=>{
+ const date=el('receiptDate').value||today(),supplier=el('receiptSupplier').value.trim(),payment=el('receiptPayment').value;
+ const valid=receiptItems.filter(x=>x.name.trim()&&Number(x.qty)>0&&Number(x.total)>0);if(!valid.length){alert('Belum ada baris valid. Isi nama bahan, qty, satuan, dan total baris.');return}
+ let added=0,updated=0,warnings=[];db.receipts=db.receipts||[];const receiptId='STR-'+Date.now();
+ const grossSubtotal=valid.reduce((a,x)=>a+Number(x.total),0),discount=Math.max(0,Number(receiptMeta.discount)||0),tax=Math.max(0,Number(receiptMeta.tax)||0);
+ const allocFactor=grossSubtotal>0?1/grossSubtotal:0;
+ valid.forEach((x,idx)=>{const unit=String(x.unit||'pcs').trim();let ing=db.ingredients.find(i=>i.name.trim().toLowerCase()===x.name.trim().toLowerCase());const allocatedDiscount=Number(x.total)*discount*allocFactor,allocatedTax=Number(x.total)*tax*allocFactor;const netLine=Math.max(0,Number(x.total)-allocatedDiscount+allocatedTax);if(!ing){let code='BHN-'+Date.now().toString().slice(-7)+'-'+idx;ing={code,name:x.name.trim(),category:'Belum dikategorikan',unit,stock:0,min:0,price:netLine/Number(x.qty),previous:0,supplier};db.ingredients.push(ing);added++}else if(String(ing.unit||'').trim().toLowerCase()===unit.toLowerCase()){ing.previous=Number(ing.price)||0;ing.price=netLine/Number(x.qty);ing.supplier=supplier||ing.supplier;updated++}else{warnings.push(`${x.name}: satuan struk “${unit}” berbeda dari master “${ing.unit}”; item ini tidak disimpan agar stok tidak salah hitung. Samakan satuan atau buat bahan terpisah.`);return}
+ db.purchases.push({date,ingredient:ing.code,qty:Number(x.qty),total:netLine,supplier,payment,unit,source:'scan_struk',receiptId,grossTotal:Number(x.total),allocatedDiscount,allocatedTax});
+ });db.receipts.push({id:receiptId,date,supplier,payment,itemCount:valid.length,subtotal:grossSubtotal,discount,tax,grandTotal:Number(receiptMeta.grandTotal)||Math.max(0,grossSubtotal-discount+tax),source:'OCR'});save();receiptItems=[];receiptMeta={discount:0,tax:0,grandTotal:null,subtotal:0,explicitGrandTotal:false};el('receiptGrandTotal').dataset.manual='';renderReceiptRows();el('ocrRaw').value='';receiptFile.value='';el('receiptPreviewWrap').style.display='none';el('receiptFileInfo').textContent='';if(receiptObjectUrl){URL.revokeObjectURL(receiptObjectUrl);receiptObjectUrl=null}receiptStatus(`Tersimpan! ${valid.length} item pembelian dicatat; ${added} bahan baru dibuat; ${updated} harga bahan diperbarui.${warnings.length?' Perhatian: '+warnings.join(' '):''}`,'alert '+(warnings.length?'':'good'));
+};
+function data(form){return Object.fromEntries(new FormData(form).entries())}
+el('bahanForm').onsubmit=e=>{e.preventDefault();let x=data(e.target);if(db.ingredients.some(i=>i.code===x.code))return alert('Kode bahan sudah ada');db.ingredients.push({code:x.code,name:x.name,category:x.category,unit:x.unit,stock:+x.stock,min:+x.min,price:+x.price,previous:+x.previous,supplier:x.supplier});e.target.reset();save()};
+el('menuForm').onsubmit=e=>{e.preventDefault();let x=data(e.target);if(db.menus.some(i=>i.code===x.code))return alert('Kode menu sudah ada');db.menus.push({code:x.code,name:x.name,category:x.category,price:+x.price});e.target.reset();save()};
+function addRecipeEntryRow(ingredient='',qty='',unit=''){
+ const wrap=el('recipeEntryRows'),row=document.createElement('div');row.className='recipe-entry-row';
+ row.style.cssText='display:grid;grid-template-columns:minmax(150px,2fr) minmax(90px,1fr) minmax(90px,1fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)';
+ row.innerHTML=`<div><label>Bahan baku</label><select class="recipe-ing">${opts(db.ingredients,'code','name')}</select></div><div><label>Jumlah</label><input class="recipe-qty" type="number" min="0.001" step="0.001" value="${qty}" placeholder="500"></div><div><label>Satuan</label><select class="recipe-unit"><option value="g">gram (g)</option><option value="kg">kilogram (kg)</option><option value="ml">mililiter (ml)</option><option value="l">liter (L)</option><option value="pcs">pcs/butir</option></select></div><button type="button" class="btn danger remove-recipe-row">Hapus</button>`;
+ wrap.appendChild(row);if(ingredient)row.querySelector('.recipe-ing').value=ingredient;if(unit)row.querySelector('.recipe-unit').value=unit;
+ row.querySelector('.remove-recipe-row').onclick=()=>{row.remove();if(!wrap.children.length)addRecipeEntryRow()};
+}
+function resetRecipeRows(){el('recipeEntryRows').innerHTML='';addRecipeEntryRow()}
+el('addRecipeIngredient').onclick=()=>addRecipeEntryRow();
+el('resetRecipe').onclick=()=>setTimeout(resetRecipeRows,0);
+function editRecipeGroup(menuCode){
+ const rs=db.recipes.filter(r=>r.menu===menuCode);if(!rs.length)return;
+ el('recipeMenu').value=menuCode;el('resepForm').elements.batchYield.value=Number(rs[0].batchYield)||'';
+ el('recipeEntryRows').innerHTML='';rs.forEach(r=>addRecipeEntryRow(r.ingredient,r.qty,r.unit||db.ingredients.find(i=>i.code===r.ingredient)?.unit||'g'));
+ el('resepForm').dataset.editMenu=menuCode;
+ el('resepForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function deleteRecipeGroup(menuCode){if(confirm('Hapus seluruh komponen resep menu ini?')){db.recipes=db.recipes.filter(r=>r.menu!==menuCode);save()}}
+el('resepForm').onsubmit=e=>{
+ e.preventDefault();const menu=e.target.elements.menu.value,yieldQty=Number(e.target.elements.batchYield.value)||0,rows=[...el('recipeEntryRows').querySelectorAll('.recipe-entry-row')];
+ const items=rows.map(row=>({ingredient:row.querySelector('.recipe-ing').value,qty:Number(row.querySelector('.recipe-qty').value),unit:row.querySelector('.recipe-unit').value})).filter(x=>x.ingredient&&x.qty>0);
+ if(!items.length)return alert('Tambahkan minimal satu bahan dengan jumlah yang valid.');
+ for(const x of items){const ing=db.ingredients.find(i=>i.code===x.ingredient);if(!ing)return alert('Bahan tidak ditemukan.');if(qtyInIngredientUnit(x.qty,x.unit,ing.unit)===null)return alert(`Satuan ${x.unit} tidak cocok dengan satuan master ${ing.unit} untuk ${ing.name}.`)}
+ db.recipes=db.recipes.filter(r=>r.menu!==menu);
+ items.forEach(x=>db.recipes.push({menu,ingredient:x.ingredient,qty:x.qty,unit:x.unit,batchYield:yieldQty}));
+ delete e.target.dataset.editMenu;e.target.reset();e.target.elements.batchYield.value='';resetRecipeRows();save();
+};
+
+el('buyForm').onsubmit=e=>{e.preventDefault();let x=data(e.target),q=+x.qty,t=+x.total,ing=db.ingredients.find(i=>i.code===x.ingredient);db.purchases.push({date:x.date,ingredient:x.ingredient,qty:q,total:t,supplier:x.supplier,payment:x.payment});if(ing){ing.previous=ing.price;ing.price=t/q;ing.supplier=x.supplier}e.target.reset();save()};
+el('saleForm').onsubmit=e=>{e.preventDefault();let x=data(e.target),m=db.menus.find(m=>m.code===x.menu),q=+x.qty,cogs=menuCost(x.menu)*q;const made=db.productions.some(p=>p.menu===x.menu);if(made&&q>finishedStock(x.menu)&&!confirm('Penjualan melebihi stok produk jadi yang tercatat ('+finishedStock(x.menu)+' porsi). Tetap simpan?'))return;db.sales.push({date:x.date,order:x.order,channel:x.channel,menu:x.menu,qty:q,total:+x.total,cogs,status:x.status});e.target.reset();save()};
+el('previewProduction').onclick=renderProductionPreview;
+el('productionForm').elements.menu.addEventListener('change',renderProductionPreview);
+el('productionForm').elements.batchCount.addEventListener('input',renderProductionPreview);
+el('productionForm').onsubmit=e=>{
+ e.preventDefault();const x=data(e.target),good=Number(x.goodQty)||0,waste=Number(x.wasteQty)||0,batches=Number(x.batchCount)||0;
+ if(batches<=0||good<=0)return alert('Masukkan jumlah batch dan hasil jadi aktual lebih dari nol.');
+ const menu=db.menus.find(m=>m.code===x.menu);if(!menu)return alert('Menu tidak ditemukan.');
+ const recipe=db.recipes.filter(r=>r.menu===x.menu);if(!recipe.length)return alert('Menu ini belum memiliki resep. Lengkapi resep sebelum mencatat produksi.');
+ const needs=productionNeeds(x.menu,batches),short=needs.filter(n=>n.shortage>0);
+ if(short.length&&!confirm('Ada bahan yang stoknya kurang: '+short.map(n=>n.name+' kurang '+n.shortage.toFixed(2)+' '+n.unit).join(', ')+'. Tetap catat produksi? Stok bahan akan menjadi minus.'))return;
+ db.productions.push({date:x.date,menu:x.menu,batchCount:batches,targetQty:batches,goodQty:good,wasteQty:waste,notes:x.notes||'',batchId:'PRD-'+Date.now(),consumedQty:batches,actualYield:good,estimatedBatchCost:recipeBatchCost(x.menu)*batches});
+ e.target.reset();e.elements.date.value=today();e.elements.batchCount.value=1;e.elements.goodQty.value='';e.elements.wasteQty.value=0;save();renderProductionPreview();
+};
+el('expenseForm').onsubmit=e=>{e.preventDefault();let x=data(e.target);db.expenses.push({date:x.date,category:x.category,desc:x.desc,amount:+x.amount});e.target.reset();save()};
+el('export').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='hobi-masakin-backup.json';a.click();URL.revokeObjectURL(u)};
+el('import').onclick=()=>{let f=el('importFile').files[0];if(!f)return alert('Pilih file backup');let r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();alert('Backup berhasil dipulihkan')}catch(e){alert('File tidak valid')}};r.readAsText(f)};
+el('searchBahan').oninput=e=>{let q=e.target.value.toLowerCase();[...el('bahanTable').querySelectorAll('tbody tr')].forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none')};
+document.querySelectorAll('input[type=date]').forEach(x=>x.value=today());
+render();
+el('productionForm').elements.date.value=today();
+resetRecipeRows();
+</script></body></html>
