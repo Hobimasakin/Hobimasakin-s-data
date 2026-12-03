@@ -21,7 +21,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;min-wi
 </style></head><body>
 <header><div class="brand"><div class="brand-mark" aria-label="Ilustrasi mangkuk adonan">🥣</div><div><h1>Hobi Masakin</h1><small>by Nana · Business Kitchen Journal · Receipt Parser IDR</small></div></div><div class="header-date" id="today"></div></header>
 <div class="wrap"><nav id="nav">
-<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="bahan">Bahan Baku</button><button data-tab="menu">Menu & HPP</button><button data-tab="resep">Resep</button><button data-tab="produksi">Produksi</button><button data-tab="pembelian">Pembelian</button><button data-tab="struk">Scan Struk 🧾</button><button data-tab="penjualan">Penjualan</button><button data-tab="biaya">Pengeluaran</button><button data-tab="laporan">Laporan</button><button data-tab="backup">Backup</button>
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="bahan">Bahan Baku</button><button data-tab="menu">Menu & HPP</button><button data-tab="resep">Resep</button><button data-tab="resepBertingkat">Resep Bertingkat</button><button data-tab="produksi">Produksi</button><button data-tab="pembelian">Pembelian</button><button data-tab="struk">Scan Struk 🧾</button><button data-tab="penjualan">Penjualan</button><button data-tab="biaya">Pengeluaran</button><button data-tab="laporan">Laporan</button><button data-tab="backup">Backup</button>
 </nav>
 <section id="dashboard" class="section active">
 <div class="welcome"><div><div class="eyebrow">Dapur rapi, usaha happy</div><strong>Halo, Hobi Masakin! Yuk cek dapur hari ini.</strong><div class="muted">Pantau penjualan, biaya, stok, dan keuntungan dalam satu tempat.</div></div><div class="doodle">🍰✨</div></div><div class="cards" id="metrics"></div><div class="grid"><div class="panel"><h2>Notifikasi</h2><div id="alerts"></div></div><div class="panel"><h2>Ringkasan operasional</h2><div id="summary"></div></div></div>
@@ -44,6 +44,35 @@ table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;min-wi
  <div class="alert good" style="margin-top:12px">Masukkan total bahan yang dipakai untuk satu kali masak. Hasil porsi aktual akan kamu isi di menu Produksi setelah selesai memasak; HPP per porsi dihitung dari hasil aktual tersebut.</div>
 </div>
 <div class="panel" style="margin-top:12px"><h2>Daftar resep per menu</h2><div class="tablewrap" id="recipeTable"></div></div>
+</section>
+<section id="resepBertingkat" class="section">
+<div class="welcome"><div><div class="eyebrow">Multi-level recipe system</div><strong>Resep bertingkat Hobi Masakin</strong><div class="muted">Buat komponen bersama atau khusus menu, susun sub-resep bertingkat, dan hitung HPP otomatis.</div></div><div class="doodle">🧁</div></div>
+<div class="panel"><h2>1. Buat komponen / sub-resep</h2>
+<form id="nestedRecipeForm">
+<div><label>Nama komponen</label><input name="name" required placeholder="Contoh: Topping cream"></div>
+<div><label>Kode (otomatis jika kosong)</label><input name="code" placeholder="TOP-CREAM"></div>
+<div><label>Jenis komponen</label><select name="scope"><option value="shared">Bersama — dapat dipakai banyak menu</option><option value="private">Khusus — hanya untuk menu tertentu</option></select></div>
+<div><label>Metode produksi</label><select name="mode"><option value="on_demand">Produksi langsung saat menu dibuat</option><option value="stocked">Produksi terpisah dan simpan sebagai stok</option></select></div>
+<div><label>Hasil per batch</label><input name="yieldQty" type="number" min="0.001" step="0.001" required placeholder="40"></div>
+<div><label>Satuan hasil</label><select name="yieldUnit"><option>porsi</option><option>g</option><option>ml</option><option>pcs</option></select></div>
+<div><label>Catatan</label><input name="notes" placeholder="Opsional"></div>
+<div class="form-actions"><button class="btn" type="button" id="addNestedIngredient">+ Bahan baku</button><button class="btn" type="button" id="addNestedChild">+ Sub-resep</button></div>
+<div style="grid-column:1/-1"><div class="tablewrap" id="nestedRecipeRows"></div></div>
+<div class="form-actions"><button class="btn primary" type="submit">Simpan komponen</button><button class="btn" type="button" id="resetNestedRecipe">Kosongkan</button></div>
+</form><div class="alert">Komponen bersama bisa dipakai oleh beberapa menu. Komponen khusus ditujukan untuk satu menu. Sistem mencegah hubungan resep yang membentuk siklus.</div>
+</div>
+<div class="panel" style="margin-top:12px"><h2>2. Hubungkan komponen ke menu</h2>
+<form id="menuComponentForm">
+<div><label>Menu</label><select name="menu" id="nestedMenuSelect" required></select></div>
+<div><label>Komponen</label><select name="recipe" id="nestedComponentSelect" required></select></div>
+<div><label>Peran</label><select name="role"><option>Base</option><option>Filling</option><option>Topping</option><option>Sauce</option><option>Garnish</option><option>Packaging</option><option>Lainnya</option></select></div>
+<div><label>Jumlah dipakai per menu</label><input name="qty" type="number" min="0.001" step="0.001" required placeholder="1"></div>
+<div><label>Satuan pemakaian</label><select name="unit"><option>porsi</option><option>g</option><option>ml</option><option>pcs</option></select></div>
+<div class="form-actions"><button class="btn primary">Hubungkan ke menu</button></div>
+</form></div>
+<div class="panel" style="margin-top:12px"><h2>3. Daftar komponen dan HPP</h2><div id="nestedRecipeTable" class="tablewrap"></div></div>
+<div class="panel" style="margin-top:12px"><h2>4. Komponen per menu</h2><div id="menuComponentTable" class="tablewrap"></div></div>
+<div class="panel" style="margin-top:12px"><h2>5. Ringkasan HPP bertingkat</h2><div id="nestedCostTable" class="tablewrap"></div></div>
 </section>
 <section id="produksi" class="section">
  <div class="panel">
@@ -131,7 +160,9 @@ function recipeQtyPerPortion(r){
  const q=qtyInIngredientUnit(Number(r.qty)||0,r.unit||ing.unit,ing.unit);
  return q===null?0:q/(Number(r.batchYield)||1);
 }
-function menuCost(id){return actualMenuCostPerPortion(id)}
+function actualMenuCostPerPortionLegacy(menuCode){return actualMenuCostPerPortion(menuCode)}
+function menuCost(id){return actualMenuCostPerPortionLegacy(id)+menuNestedCostSafe(id)}
+function menuNestedCostSafe(id){if(typeof db.menuRecipeComponents==='undefined')return 0;return db.menuRecipeComponents.filter(x=>x.menu===id).reduce((a,x)=>a+(typeof subRecipeUnitCost==='function'?subRecipeUnitCost(x.recipeId):0)*(Number(x.qty)||0),0)}
 function ingredientUsedBySales(code){
  return db.sales.reduce((sum,s)=>sum+(Number(s.qty)||0)*db.recipes.filter(r=>r.menu===s.menu&&r.ingredient===code).reduce((z,r)=>z+recipeQtyPerPortion(r),0),0);
 }
@@ -231,6 +262,7 @@ function renderPurchaseHistory(){
  }).join('');
 }
 function render(){
+ if(el('nestedRecipeTable'))renderNestedRecipes();
  const revenue=db.sales.reduce((a,x)=>a+x.total,0), cogs=db.sales.reduce((a,x)=>a+x.cogs,0), expenses=db.expenses.reduce((a,x)=>a+x.amount,0);
  const gross=revenue-cogs, net=gross-expenses;
  el('metrics').innerHTML=[['Omzet',rupiah(revenue)],['HPP terjual',rupiah(cogs)],['Laba kotor',rupiah(gross)],['Laba bersih operasional',rupiah(net)],['Menu terdaftar',db.menus.length],['Bahan baku',db.ingredients.length]].map(x=>`<div class="card"><div class="muted">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');
@@ -359,6 +391,92 @@ el('saveReceipt').onclick=()=>{
  db.purchases.push({date,ingredient:ing.code,qty:Number(x.qty),total:netLine,supplier,payment,unit,source:'scan_struk',receiptId,grossTotal:Number(x.total),allocatedDiscount,allocatedTax});
  });db.receipts.push({id:receiptId,date,supplier,payment,itemCount:valid.length,subtotal:grossSubtotal,discount,tax,grandTotal:Number(receiptMeta.grandTotal)||Math.max(0,grossSubtotal-discount+tax),source:'OCR'});save();receiptItems=[];receiptMeta={discount:0,tax:0,grandTotal:null,subtotal:0,explicitGrandTotal:false};el('receiptGrandTotal').dataset.manual='';renderReceiptRows();el('ocrRaw').value='';receiptFile.value='';el('receiptPreviewWrap').style.display='none';el('receiptFileInfo').textContent='';if(receiptObjectUrl){URL.revokeObjectURL(receiptObjectUrl);receiptObjectUrl=null}receiptStatus(`Tersimpan! ${valid.length} item pembelian dicatat; ${added} bahan baru dibuat; ${updated} harga bahan diperbarui.${warnings.length?' Perhatian: '+warnings.join(' '):''}`,'alert '+(warnings.length?'':'good'));
 };
+
+db.subRecipes=db.subRecipes||[];
+db.menuRecipeComponents=db.menuRecipeComponents||[];
+db.subRecipeProductions=db.subRecipeProductions||[];
+let nestedRowSeq=0;
+function safeId(){return 'SR-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)}
+function nestedOptions(){
+ const a=db.ingredients.map(i=>'<option value="ing:'+i.code+'">'+escapeHTML(i.name)+' (bahan baku)</option>');
+ const b=db.subRecipes.map(r=>'<option value="sub:'+r.id+'">'+escapeHTML(r.name)+' (sub-resep)</option>');
+ return a.concat(b).join('');
+}
+function addNestedRow(kind='ing',ref='',qty='',unit=''){
+ const wrap=el('nestedRecipeRows'),row=document.createElement('div');row.className='nested-recipe-row';
+ row.style.cssText='display:grid;grid-template-columns:minmax(180px,2fr) minmax(90px,1fr) minmax(90px,1fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)';
+ row.innerHTML='<div><label>Komponen</label><select class="nested-ref">'+nestedOptions()+'</select></div><div><label>Jumlah</label><input class="nested-qty" type="number" min="0.001" step="0.001" value="'+qty+'" required></div><div><label>Satuan</label><select class="nested-unit"><option>g</option><option>kg</option><option>ml</option><option>l</option><option>pcs</option><option>porsi</option></select></div><button type="button" class="btn danger remove-nested">Hapus</button>';
+ wrap.appendChild(row);
+ if(ref)row.querySelector('.nested-ref').value=ref;
+ if(unit)row.querySelector('.nested-unit').value=unit;
+ row.querySelector('.remove-nested').onclick=()=>row.remove();
+}
+function resetNestedForm(){el('nestedRecipeForm').reset();el('nestedRecipeRows').innerHTML='';addNestedRow()}
+function findSub(id){return db.subRecipes.find(x=>x.id===id)}
+function nestedCycle(parentId,childId,seen=new Set()){
+ if(parentId===childId)return true;
+ if(seen.has(childId))return false;
+ seen.add(childId);
+ const child=findSub(childId);return !!child&&(child.items||[]).some(x=>x.type==='sub'&&nestedCycle(parentId,x.ref,seen));
+}
+function subRecipeCost(id,stack=new Set()){
+ const r=findSub(id);if(!r||stack.has(id))return 0;
+ const next=new Set(stack);next.add(id);
+ const total=(r.items||[]).reduce((sum,x)=>{
+  if(x.type==='ing'){const ing=db.ingredients.find(i=>i.code===x.ref);const q=ing?qtyInIngredientUnit(x.qty,x.unit,ing.unit):null;return sum+(q===null?0:q*(Number(ing.price)||0))}
+  const child=findSub(x.ref);if(!child)return sum;
+  const childCost=subRecipeCost(x.ref,next),childQty=Number(child.yieldQty)||1;
+  return sum+childCost*(Number(x.qty)||0)/childQty;
+ },0);
+ return total;
+}
+function subRecipeUnitCost(id){const r=findSub(id);return r&&Number(r.yieldQty)>0?subRecipeCost(id)/Number(r.yieldQty):0}
+function menuNestedCost(menu){return db.menuRecipeComponents.filter(x=>x.menu===menu).reduce((sum,x)=>sum+subRecipeUnitCost(x.recipeId)*(Number(x.qty)||0),0)}
+function renderNestedRecipes(){
+ const menuOpts=opts(db.menus,'code','name');
+ el('nestedMenuSelect').innerHTML=menuOpts;
+ el('nestedComponentSelect').innerHTML=db.subRecipes.map(r=>'<option value="'+r.id+'">'+escapeHTML(r.name)+'</option>').join('');
+ el('nestedRecipeTable').innerHTML=table(['Komponen','Jenis','Metode produksi','Hasil/batch','HPP/batch','HPP/satuan hasil','Isi resep','Aksi'],db.subRecipes.map(r=>{
+  const lines=(r.items||[]).map(x=>x.type==='ing'?(db.ingredients.find(i=>i.code===x.ref)?.name||x.ref):('↳ '+(findSub(x.ref)?.name||'Sub-resep'))).join('<br>');
+  return [escapeHTML(r.name),r.scope==='shared'?'Bersama':'Khusus',r.mode==='stocked'?'Produksi terpisah':'Produksi langsung',r.yieldQty+' '+r.yieldUnit,rupiah(subRecipeCost(r.id)),rupiah(subRecipeUnitCost(r.id)),lines||'-','<button class="btn small danger" onclick="deleteSubRecipe(\''+r.id+'\')">Hapus</button>'];
+ }));
+ el('menuComponentTable').innerHTML=table(['Menu','Komponen','Peran','Pemakaian','Metode','HPP komponen'],db.menuRecipeComponents.map((x,i)=>[db.menus.find(m=>m.code===x.menu)?.name||x.menu,findSub(x.recipeId)?.name||'Komponen dihapus',x.role,x.qty+' '+x.unit,findSub(x.recipeId)?.mode==='stocked'?'Stok terpisah':'Langsung',rupiah(subRecipeUnitCost(x.recipeId)*x.qty),'<button class="btn small danger" onclick="removeMenuComponent('+i+')">Lepas</button>']));
+ el('nestedCostTable').innerHTML=table(['Menu','HPP resep lama','HPP komponen bertingkat','Total HPP estimasi','Harga jual','Margin estimasi'],db.menus.map(m=>[m.name,rupiah(menuCostLegacy(m.code)),rupiah(menuNestedCost(m.code)),rupiah(menuCostLegacy(m.code)+menuNestedCost(m.code)),rupiah(m.price),rupiah(m.price-menuCostLegacy(m.code)-menuNestedCost(m.code))]));
+}
+function menuCostLegacy(id){return actualMenuCostPerPortionLegacy(id)}
+function deleteSubRecipe(id){
+ if(db.menuRecipeComponents.some(x=>x.recipeId===id)||db.subRecipes.some(r=>(r.items||[]).some(x=>x.type==='sub'&&x.ref===id)))return alert('Komponen masih dipakai resep lain atau menu. Lepaskan semua hubungan terlebih dahulu.');
+ if(confirm('Hapus komponen ini?')){db.subRecipes=db.subRecipes.filter(x=>x.id!==id);save()}
+}
+function removeMenuComponent(i){if(confirm('Lepaskan komponen dari menu ini?')){db.menuRecipeComponents.splice(i,1);save()}}
+el('addNestedIngredient').onclick=()=>addNestedRow();
+el('addNestedChild').onclick=()=>addNestedRow('sub');
+el('resetNestedRecipe').onclick=resetNestedForm;
+el('nestedRecipeForm').onsubmit=e=>{
+ e.preventDefault();const f=data(e.target),items=[...el('nestedRecipeRows').querySelectorAll('.nested-recipe-row')].map(row=>{
+  const v=row.querySelector('.nested-ref').value.split(':');
+  return {type:v[0],ref:v.slice(1).join(':'),qty:Number(row.querySelector('.nested-qty').value),unit:row.querySelector('.nested-unit').value};
+ }).filter(x=>x.ref&&x.qty>0);
+ if(!items.length)return alert('Tambahkan minimal satu bahan atau sub-resep.');
+ for(const x of items){
+  if(x.type==='ing'){const ing=db.ingredients.find(i=>i.code===x.ref);if(!ing||qtyInIngredientUnit(x.qty,x.unit,ing.unit)===null)return alert('Satuan bahan tidak cocok dengan satuan master.')}
+  else if(!findSub(x.ref))return alert('Sub-resep tidak ditemukan.');
+ }
+ const id=f.code.trim()||safeId();
+ if(findSub(id))return alert('Kode komponen sudah digunakan.');
+ const temp={id,name:f.name.trim(),scope:f.scope,mode:f.mode,yieldQty:Number(f.yieldQty),yieldUnit:f.yieldUnit,notes:f.notes,items};
+ db.subRecipes.push(temp);
+ for(const x of items)if(x.type==='sub'&&nestedCycle(id,x.ref)) {db.subRecipes.pop();return alert('Hubungan ini membentuk siklus resep. Periksa susunan sub-resep.')}
+ resetNestedForm();save();
+};
+el('menuComponentForm').onsubmit=e=>{
+ e.preventDefault();const f=data(e.target),r=findSub(f.recipe);
+ if(!r)return alert('Pilih komponen yang valid.');
+ if(r.scope==='private'&&db.menuRecipeComponents.some(x=>x.recipeId===r.id&&x.menu!==f.menu))return alert('Komponen khusus hanya boleh dipakai satu menu.');
+ db.menuRecipeComponents.push({menu:f.menu,recipeId:f.recipe,role:f.role,qty:Number(f.qty),unit:f.unit});
+ e.target.reset();save();
+};
+
 function data(form){return Object.fromEntries(new FormData(form).entries())}
 el('bahanForm').onsubmit=e=>{e.preventDefault();let x=data(e.target);if(db.ingredients.some(i=>i.code===x.code))return alert('Kode bahan sudah ada');db.ingredients.push({code:x.code,name:x.name,category:x.category,unit:x.unit,stock:+x.stock,min:+x.min,price:+x.price,previous:+x.previous,supplier:x.supplier});e.target.reset();save()};
 el('menuForm').onsubmit=e=>{e.preventDefault();let x=data(e.target);if(db.menus.some(i=>i.code===x.code))return alert('Kode menu sudah ada');db.menus.push({code:x.code,name:x.name,category:x.category,price:+x.price});e.target.reset();save()};
@@ -387,7 +505,8 @@ el('resepForm').onsubmit=e=>{
  for(const x of items){const ing=db.ingredients.find(i=>i.code===x.ingredient);if(!ing)return alert('Bahan tidak ditemukan.');if(qtyInIngredientUnit(x.qty,x.unit,ing.unit)===null)return alert(`Satuan ${x.unit} tidak cocok dengan satuan master ${ing.unit} untuk ${ing.name}.`)}
  db.recipes=db.recipes.filter(r=>r.menu!==menu);
  items.forEach(x=>db.recipes.push({menu,ingredient:x.ingredient,qty:x.qty,unit:x.unit,batchYield:yieldQty}));
- delete e.target.dataset.editMenu;e.target.reset();e.target.elements.batchYield.value='';resetRecipeRows();save();
+ delete e.target.dataset.editMenu;e.target.reset();e.target.elements.batchYield.value='';resetRecipeRows();
+resetNestedForm();save();
 };
 
 el('buyForm').onsubmit=e=>{e.preventDefault();let x=data(e.target),q=+x.qty,t=+x.total,ing=db.ingredients.find(i=>i.code===x.ingredient);db.purchases.push({date:x.date,ingredient:x.ingredient,qty:q,total:t,supplier:x.supplier,payment:x.payment});if(ing){ing.previous=ing.price;ing.price=t/q;ing.supplier=x.supplier}e.target.reset();save()};
