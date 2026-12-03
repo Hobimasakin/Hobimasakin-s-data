@@ -175,7 +175,7 @@ function migrateIngredientCategoriesAndGrams(){
    ing.stock=(Number(ing.stock)||0)*1000;ing.min=(Number(ing.min)||0)*1000;ing.price=(Number(ing.price)||0)/1000;ing.previous=(Number(ing.previous)||0)/1000;ing.unit='g';
    db.purchases.forEach(p=>{if(p.ingredient===ing.code&&['kg','kilogram','kilo'].includes(String(p.unit||'').toLowerCase())){p.qty=(Number(p.qty)||0)*1000;p.unit='g'}});
    db.recipes.forEach(x=>{if(x.ingredient===ing.code&&['kg','kilogram','kilo'].includes(String(x.unit||'').toLowerCase())){x.qty=(Number(x.qty)||0)*1000;x.unit='g'}});
-  }else if(['pcs','pc','piece','buah'].includes(old)){ing.unit='butir'}
+  }else if(/telur|egg/i.test(String(ing.name||''))||['butir','pcs','pc','piece','buah'].includes(old)){ing.unit='butir'}
   if(!Number(ing.packWeightGrams))ing.packWeightGrams=0;
  });
  db.ingredientSchemaVersion=3;localStorage.setItem(KEY,JSON.stringify(db));
